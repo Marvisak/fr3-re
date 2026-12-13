@@ -163,5 +163,9 @@ Worked:
 - `switch` case blocks come out in source order; `case 0: case 1: x = 0; break; default: x = 0;` differs from a
   merged `case 0: case 1: default:` in register choice.
 
+- **Duplicate the shared failure block.** `if (x) { ...; if (ok) return x; free(x); return 0; } free(x); return 0;`
+  matched (the compiler merges the two copies); one shared `free` after the `if` spilled `x` to the stack.
+- `while (*p && *p != '.') p++;` and `for (...; *p && *p != '.'; p++);` give the same loop; a `break` inside differs.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
