@@ -35,7 +35,7 @@ extern void initialise_thread_messages(void);
 extern int allocate_user_message(void);
 extern void set_fpu_control_word(void);
 extern void initialise_floating_point(void);
-extern void initialise_file_system(void);
+extern int initialise_system_ticks(void);
 extern void initialise_memory_files(void);
 extern void initialise_timers(void);
 extern void game_main(int argc, char **argv);
@@ -220,7 +220,7 @@ int PASCAL WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR cmdline, int sh
     add_user_message_handler(quit_message_id, quit_message_handler);
     set_fpu_control_word();
     initialise_floating_point();
-    initialise_file_system();
+    initialise_system_ticks();
     initialise_zlib_memory_pool();
     initialise_memory_files();
     initialise_timers();

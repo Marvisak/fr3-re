@@ -36,7 +36,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 25 | `40a8f0-40afa9` | 14 | 14 | ? | unnamed/cdaudio.c |
 | 26 | `40afb0-40b00a` | 1 | 1 | ? | unnamed/timer.c |
 | 27 | `40b010-40b3e1` | 7 | 5 | ? | unnamed/frametime.c |
-| 28 | `40b3f0-40b6ab` | 9 |  | ? |  |
+| 28 | `40b3f0-40b6ab` | 9 | 9 | ? |  |
 | 29 | `40b6b0-40b7d1` | 6 |  | \modules5\system\pc\safemem.c |  |
 | 30 | `40b7e0-40c1d6` | 19 |  | \modules5\system\pc\files.c |  |
 | 31 | `40c1e0-40c753` | 27 |  | ? |  |

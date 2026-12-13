@@ -199,5 +199,9 @@ Worked:
 - **Win32 structs are 4-packed** (SDK `pshpack4.h`): a struct holding a `LARGE_INTEGER` needs `#pragma pack(4)`
   or its `__int64` member moves to +8 and the size changes (BSS size class too).
 
+- **Externs take the definition's qualifiers.** `extern volatile int application_quitting;` made a callback load
+  the flag into ECX first; plain `extern int` (as winmain.c defines it) matched. Add `volatile` only on evidence.
+- Some sources aren't UTF-8 (winmain.c is latin-1): edit them as bytes or with `decode('latin-1')`.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

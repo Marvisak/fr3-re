@@ -217,7 +217,15 @@ address,name,kind,first seen
 0x0040b290,get_time_in_tenths_of_milliseconds_,code,src\unnamed\frametime.c
 0x0040b380,deinitialise_timer_,code,src\unnamed\frametime.c
 0x0040b390,time_difference_,code,src\unnamed\frametime.c
-0x0040b3f0,initialise_file_system_,code,src\unnamed\winmain.c
+0x0040b3f0,initialise_system_ticks_,code,src\unnamed\systicks.c
+0x0040b490,deinitialise_system_ticks_,code,src\unnamed\systicks.c
+0x0040b510,create_system_timer_,code,src\unnamed\systicks.c
+0x0040b590,destroy_system_timer_,code,src\unnamed\systicks.c
+0x0040b600,system_timer_callback_,code,src\unnamed\systicks.c
+0x0040b630,update_system_ticks_,code,src\unnamed\systicks.c
+0x0040b650,system_ticks_message_handler_,code,src\unnamed\systicks.c
+0x0040b670,system_ticks_timer_callback_,code,src\unnamed\systicks.c
+0x0040b6a0,system_sleep_,code,src\unnamed\systicks.c
 0x0040b6e0,safe_malloc_aligned_memory_,code,src\modules5\system\mfile.c
 0x0040b7a0,safe_free_,code,src\modules5\system\mfile.c
 0x0040b7e0,initialise_memory_files_,code,src\unnamed\winmain.c
@@ -273,7 +281,7 @@ address,name,kind,first seen
 0x00583c38,_inflate_mask,data,src\zlib\infblock.c
 0x00583c7c,_asynchronous_file_mode,data,src\modules5\system\pc\asyncf.c
 0x00583c80,_startup_messages,data,src\unnamed\winmain.c
-0x00587880,_application_active,data,src\unnamed\winmain.c
+0x00587880,_application_active,data,src\unnamed\systicks.c
 0x00587884,_application_quitting,data,src\unnamed\debug.c
 0x00587888,_game_thread_id,data,src\unnamed\winmain.c
 0x0058788c,_main_thread_id,data,src\unnamed\threadmsg.c
@@ -357,5 +365,9 @@ address,name,kind,first seen
 0x005ad200,_counter_frequency,data,src\unnamed\frametime.c
 0x005ad208,_timer_base,data,src\unnamed\frametime.c
 0x005ad214,_use_performance_counter,data,src\unnamed\frametime.c
+0x005ad220,_system_timers,data,src\unnamed\systicks.c
+0x005ad2a0,_number_of_system_timers,data,src\unnamed\systicks.c
+0x005ad2a4,_tick_timer,data,src\unnamed\systicks.c
+0x005ad2a8,_system_timer_unused,data,src\unnamed\systicks.c
 0x005ad2ac,_system_ticks,data,src\unnamed\debug.c
 0x005b12c0,_current_language,data,src\unnamed\winmain.c
