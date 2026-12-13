@@ -10,3 +10,5 @@ __pycache__/
 desktop.ini
 tools/.venv*/
 ghidra/
+3rdparty/
+scratch/

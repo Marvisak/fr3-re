@@ -5,7 +5,8 @@ import pyghidra
 
 os.environ.setdefault('GHIDRA_INSTALL_DIR', os.path.join(os.path.dirname(__file__), 'ghidra_12.2_PUBLIC'))
 pyghidra.start()
-with pyghidra.open_program(sys.argv[1], project_location='ghidra', project_name='fr3', analyze=True) as api:
+with pyghidra.open_program(sys.argv[1], project_location='ghidra', project_name='fr3', analyze=True,
+                          language='x86:LE:32:default', compiler='watcom') as api:
     fm = api.getCurrentProgram().getFunctionManager()
     with open(sys.argv[2], 'w', newline='') as f:
         w = csv.writer(f)

@@ -42,6 +42,10 @@ cross-reference.
 ## Target
 
 `fr3.exe` from the CZ retail DVD, Dec 20 2004: the newest code, no DRM, Czech included, and a copy we legally own.
+It is not a Czech-only build: it ships every language (`str_eng.dll`, `TLATE_EN.DAT`, `TLATE_US.DAT`, French, German,
+Italian, Spanish, Polish, Portuguese, Russian, Czech), selected at runtime, so the same exe serves English players.
+The English Oct 6 2004 build can later become a secondary target with its differences behind a macro, as mafia-re
+does for Mafia 1.0.
 
 ## Running the target (Windows 11)
 
