@@ -10,7 +10,7 @@ See [docs/versions.md](docs/versions.md) for every known build, their difference
 
 | Binary | Functions | Matching | State |
 | --- | --- | --- | --- |
-| `fr3.exe` | see [docs/functions.csv](docs/functions.csv) | 0 | Analysed in Ghidra; toolchain not set up yet. |
+| `fr3.exe` | 5040 (~996 KB, incl. Watcom CRT) | 0 | Analysed in Ghidra; toolchain not set up yet. |
 
 `docs/functions.csv` lists every function Ghidra found with a `status` column (`todo` / `matching` / `nonmatching`).
 `python tools/progress.py` prints the totals.
