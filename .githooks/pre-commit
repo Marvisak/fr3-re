@@ -1,0 +1,3 @@
+#!/bin/sh
+# Keep the README progress card in step with docs/functions.csv.
+python tools/progress.py >/dev/null && git add docs/progress/fr3.svg

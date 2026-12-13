@@ -8,12 +8,14 @@ See [docs/versions.md](docs/versions.md) for every known build, their difference
 
 ## Progress
 
+<img src="docs/progress/fr3.svg" width="50%">
+
 | Binary | Functions | Matching | State |
 | --- | --- | --- | --- |
 | `fr3.exe` | 4875 (~953 KB, incl. Watcom CRT) | 1 | Toolchain confirmed: Watcom 11.0c, register convention, `-s -ot`. First function matches. |
 
 `docs/functions.csv` lists every function Ghidra found with a `status` column (`todo` / `matching` / `nonmatching`).
-`python tools/progress.py` prints the totals.
+`python tools/progress.py` prints the totals and redraws the card; a pre-commit hook (`.githooks`, enable once with `git config core.hooksPath .githooks`) redraws it on every commit.
 
 ## Layout
 
