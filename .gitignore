@@ -1,0 +1,12 @@
+# Game files are copyrighted: never commit them
+Versions/
+NoCD Patch/
+tools/ghidra_*/
+tools/GhidraMCP*/
+tools/*.zip
+*.gpr
+*.rep/
+__pycache__/
+desktop.ini
+tools/.venv*/
+ghidra/

@@ -1,0 +1,33 @@
+# Ford Racing 3 versions
+
+Developer: Razorworks (engine "modules5", shared with *Total Immersion Racing*). Publisher: Empire Interactive, 2004.
+Every `fr3.exe` is **plain C** built with **Watcom C/C++ 11.0c** (runtime string "WATCOM C/C++32 Run-Time system ...
+1988-2000", WLINK 2.18, sections `AUTO`/`DGROUP`/`.bss`). Helper DLLs (`getkey.dll`, `moviesys.dll`) are MSVC 7.0
+(VS.NET 2002, build 9466) and ship with `msvcr70.dll`. The exes keep 230 `__FILE__` paths: [source-files.txt](source-files.txt).
+
+Build date/time below comes from the `__DATE__`/`__TIME__` string inside the exe (UK local time); timestamp is the PE header (UTC).
+
+| Version | fr3.exe build | PE timestamp | md5 | DRM | Czech |
+| --- | --- | --- | --- | --- | --- |
+| **CZ retail DVD (FR2+FR3, US-Action 2006)** | **Dec 20 2004 15:50:31** | 2004-12-20 15:52:53 | `71bfa8232193fa00e275925f6c32566d` | none | yes, with CZ/RU fonts |
+| EN/FR/ES/DE/IT ISO (2006 re-release, MDF) | Oct 06 2004 17:35:42 | 2004-10-06 16:38:10 | `bc31685b0aced81dc68c23de45036ba6` | none on exe (disc has no protection data in MDS) | text only (`TLATE_CZ.DAT`), no CZ font |
+| EN NoCD (ReLOADeD) | Oct 06 2004 15:56:54 | 2004-10-06 14:59:16 | `a457c9c6a598ebefc17fd6b878b175e8` | original was **SafeDisc** (unwrapped; `BoG_` marker and rebuilt import hints left behind) | - |
+| RU disc image | pending download | | | | |
+| EN LGU repack | pending download | | | | |
+| CS ISO | pending download | | | | |
+
+## Differences
+
+- **NoCD vs EN ISO**: same code. Only 228 bytes differ: timestamps, build-time string, zeroed import hints and the
+  cracker's tag. It's a separate link of the same source made ~1h40m earlier, the one that was wrapped in SafeDisc
+  for the first 2004 retail release.
+- **CZ vs EN ISO**: a newer build (2.5 months later), same file size, entry point moved (0x132ea2 -> 0x133122), real
+  code changes. Adds `FONTS/CZECH`, `FONTS/RUSSIA`, `FONTS/STANDARD` font sets and `ANIMS/US/*30.wmv` videos; updates all
+  `LANGUAGE/TLATE_*.DAT`, `CONFIG/str_*.dll`, `syscfg.exe`, `cfg_logo.dll`, `GRAPHICS/BOOT/graphics.pcg`. Other 2040 data
+  files are identical. Lacks `README/*.TXT`, `ANIMS/intro_pc.wmv`, `CONFIG/*cfgdmo.exe`.
+- The "Please insert the Total Immersion Racing CD" strings in every exe are likely dead engine leftovers (unverified: check in Ghidra whether either
+  unprotected build checks for a disc).
+
+## Target
+
+`fr3.exe` from the CZ retail DVD, Dec 20 2004: the newest code, no DRM, Czech included, and a copy we legally own.
