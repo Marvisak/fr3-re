@@ -140,23 +140,22 @@ int play_cd_track_function(LPARAM arg)
     int frames;
 
     track = *(int *)arg;
-    if (!cd_open)
-        return 1;
-    status.dwItem = MCI_STATUS_LENGTH;
-    status.dwTrack = track;
-    if (mciSendCommandA(cd_device, MCI_STATUS, MCI_STATUS_ITEM | MCI_TRACK, (DWORD)&status))
-        return 1;
-    minutes = MCI_MSF_MINUTE(status.dwReturn);
-    seconds = ((WORD)status.dwReturn >> 8) & 0xff;
-    frames = MCI_MSF_FRAME(status.dwReturn);
-    play.dwFrom = MCI_MAKE_TMSF(track, 0, 0, 0);
-    play.dwTo = MCI_MAKE_TMSF(track, minutes, seconds, frames);
-    play.dwCallback = (DWORD)main_window;
-    if (mciSendCommandA(cd_device, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, (DWORD)&play) == 0) {
-        cd_playing = 1;
-        return 1;
+    if (cd_open) {
+        status.dwItem = MCI_STATUS_LENGTH;
+        status.dwTrack = track;
+        if (mciSendCommandA(cd_device, MCI_STATUS, MCI_STATUS_ITEM | MCI_TRACK, (DWORD)&status) == 0) {
+            minutes = MCI_MSF_MINUTE(status.dwReturn);
+            seconds = MCI_MSF_SECOND(status.dwReturn);
+            frames = MCI_MSF_FRAME(status.dwReturn);
+            play.dwFrom = MCI_MAKE_TMSF(track, 0, 0, 0);
+            play.dwTo = MCI_MAKE_TMSF(track, minutes, seconds, frames);
+            play.dwCallback = (DWORD)main_window;
+            if (mciSendCommandA(cd_device, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, (DWORD)&play) == 0)
+                cd_playing = 1;
+            else
+                close_cd_audio();
+        }
     }
-    close_cd_audio();
     return 1;
 }
 
@@ -208,22 +207,26 @@ LRESULT cd_notify_handler(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
     MCI_STATUS_PARMS status;
     MCI_PLAY_PARMS play;
+    int minutes;
+    int seconds;
+    int frames;
 
-    if (!cd_loop) {
+    if (cd_loop) {
+        status.dwItem = MCI_STATUS_LENGTH;
+        status.dwTrack = cd_track;
+        if (mciSendCommandA(cd_device, MCI_STATUS, MCI_STATUS_ITEM | MCI_TRACK, (DWORD)&status) == 0) {
+            minutes = MCI_MSF_MINUTE(status.dwReturn);
+            seconds = MCI_MSF_SECOND(status.dwReturn);
+            frames = MCI_MSF_FRAME(status.dwReturn);
+            play.dwFrom = 0;
+            play.dwFrom = MCI_MAKE_TMSF(cd_track, 0, 0, 0);
+            play.dwTo = 0;
+            play.dwTo = MCI_MAKE_TMSF(cd_track, minutes, seconds, frames);
+            play.dwCallback = (DWORD)main_window;
+            mciSendCommandA(cd_device, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, (DWORD)&play);
+        }
+    } else
         cd_playing = 0;
-        return 1;
-    }
-    status.dwItem = MCI_STATUS_LENGTH;
-    status.dwTrack = cd_track;
-    if (mciSendCommandA(cd_device, MCI_STATUS, MCI_STATUS_ITEM | MCI_TRACK, (DWORD)&status))
-        return 1;
-    play.dwFrom = 0;
-    play.dwFrom = MCI_MAKE_TMSF(cd_track, 0, 0, 0);
-    play.dwTo = 0;
-    play.dwTo = MCI_MAKE_TMSF(cd_track, MCI_MSF_MINUTE(status.dwReturn), MCI_MSF_SECOND(status.dwReturn),
-                              MCI_MSF_FRAME(status.dwReturn));
-    play.dwCallback = (DWORD)main_window;
-    mciSendCommandA(cd_device, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, (DWORD)&play);
     return 1;
 }
 

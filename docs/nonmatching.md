@@ -21,18 +21,6 @@ in parameter order (cg bldcall.c `DoParmDecl` -> `SAllocUserTemp`), so this is t
 first use. Ruled out: K&R declaration order (d first/last), ANSI header, `d` types (`uInt *`, no const,
 `register`), `*(d + ...)` spelling.
 
-## CD audio TMSF building (0x40abc0 play_cd_track_function, 0x40adb0 cd_notify_handler; src/unnamed/u40a8f0.c)
-
-Both build `play.dwTo = MCI_MAKE_TMSF(track, MCI_MSF_MINUTE(r), MCI_MSF_SECOND(r), MCI_MSF_FRAME(r))`. The original
-evaluates the second (spilled to a 4-byte temp in play_cd_track_function, `bl` in the handler) and frame before the
-track/minute half, and the handler stores 0 to dwFrom/dwTo right before their real values. Ours evaluates in another
-order, has no spill (frame 0x1c, not 0x20) and comes out 16 bytes shorter, which shifts every later function: those
-(pause/resume/stop/get_cd_playing/check_cd_audio_length) match instruction for instruction when compared at their own
-addresses (scratchpad fncmp2-style check) and `initialise_cd_audio` only misses the handler's address.
-Ruled out: 72 int/DWORD/unsigned/WORD temporaries for m/s/f in every order with dwFrom before/between/after; 135
-partial-temporary combinations incl. BYTE; dwTo before dwFrom; five other MCI_MAKE_TMSF spellings (no mmsystem.h
-from the period is available here; the real one may differ).
-
 ## `compress_block` (0x4053c0, zlib trees.c): stack slots
 
 Instructions identical; two pairs of 4-byte stack slots swapped: `lx`/`dtree` (original lx at ebp-0x1c, dtree at
@@ -95,6 +83,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | `MFileGetc`, `MFileTell` | memory operand where the original loads into a register first | flag `-fp5` |
 | `MFileGets` | EBP used as a data register instead of a frame pointer | flag `-zu` |
 | `MemAddAlloc`, `MemRemoveAlloc`, `MFileSeek` | one register choice in a loop / switch | flag `-oh` |
+| `play_cd_track_function`, `cd_notify_handler` | TMSF value built in another order, a missing spill, 16 bytes short | `int` minute/second/frame temporaries, then nested `if (ok) {...}` with one `return 1;` at the end instead of early returns |
 | `MemCreatePool` | `inc` vs `lea r,[r+1]` on `numPools++` | `handle = pools[n].handle; numPools++; return handle;` |
 | `MFileRead` | operand load order | no `bytes` temp: `size * count` written out three times |
 | `MFileInflate` | which value got spilled | `size = *src; dst = SafeAlloc(...); src++; srcSize -= 4;` |

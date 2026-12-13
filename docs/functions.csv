@@ -202,13 +202,13 @@ address,size,name,status,score
 0x0040ab00,49,close_cd_audio,matching,100.00
 0x0040ab40,55,play_cd_track_looped,matching,100.00
 0x0040ab80,52,play_cd_track,matching,100.00
-0x0040abc0,235,play_cd_track_function,nonmatching,82.16
+0x0040abc0,235,play_cd_track_function,matching,100.00
 0x0040acb0,70,pause_cd_audio,matching,100.00
 0x0040ad00,70,resume_cd_audio,matching,100.00
 0x0040ad50,76,stop_cd_audio,matching,100.00
 0x0040ada0,6,get_cd_playing,matching,100.00
-0x0040adb0,209,cd_notify_handler,nonmatching,35.86
-0x0040ae90,281,check_cd_audio_length,nonmatching,89.01
+0x0040adb0,209,cd_notify_handler,matching,100.00
+0x0040ae90,281,check_cd_audio_length,matching,100.00
 0x0040afb0,90,FUN_0040afb0,todo,
 0x0040b010,109,FUN_0040b010,todo,
 0x0040b080,40,FUN_0040b080,todo,

@@ -184,5 +184,9 @@ Worked:
   (`mmsystem.h`) included only where needed, and run the full `match.py` after touching a shared header.
 - A `[reg*4 + base-4]` store after `inc reg` is a 1-based array (`a[++n] = x`); readers then use `a[i + 1]`.
 
+- **Early returns vs one return decide register allocation, not just layout.** Both CD functions only matched as
+  nested `if (ok) { ... }` blocks ending in one `return 1;` (the original's shared return blocks come from that).
+  Score such sweeps per function at its own address, ignoring stack offsets, or a length change hides progress.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
