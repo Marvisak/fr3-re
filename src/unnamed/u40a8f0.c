@@ -4,6 +4,7 @@
 
 #include <string.h>
 #include <windows.h>
+#include <mmsystem.h>
 
 typedef LRESULT (*MESSAGE_HANDLER)(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 

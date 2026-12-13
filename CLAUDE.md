@@ -179,5 +179,10 @@ Worked:
 - Data only the runtime references (`_8087cw`, read by `__init_8087`) is placed through docs/library_extra.csv,
   the hand-kept addition to the generated library.csv (also holds `sprintf_`, which libsyms.py misses).
 
+- **Headers count toward BSS layout.** Every typedef/struct/prototype in an included header takes a symbol handle, so
+  adding declarations to the shared `windows.h` moved object 20's BSS blocks. Put new API groups in their own header
+  (`mmsystem.h`) included only where needed, and run the full `match.py` after touching a shared header.
+- A `[reg*4 + base-4]` store after `inc reg` is a 1-based array (`a[++n] = x`); readers then use `a[i + 1]`.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
