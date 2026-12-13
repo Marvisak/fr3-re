@@ -20,6 +20,7 @@ W = ROOT / '3rdparty' / 'watcom11c'
 FLAGS = ['-zq', '-5r', '-s', '-otexanh', '-of', '-fp5', '-zu', f'-i={ROOT / "src" / "include"}']
 ENV = dict(os.environ, WATCOM=str(W), INCLUDE=f'{W / "h"};{W / "h" / "nt"}',
            PATH=f'{W / "binnt"};{W / "binw"};{os.environ["PATH"]}')
+FILE_FLAGS = re.compile(r'^//\s*FLAGS:(.*)$', re.M)  # per-file flags, replacing FLAGS[1:-1]
 MARK = re.compile(r'^//\s*FUNCTION:\s*0x([0-9a-fA-F]+)[^\n]*\n[^(\n]*?(\w+)\s*\(', re.M)
 LOC_SIZE = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2, 9: 4, 11: 6, 13: 4}
 
@@ -139,12 +140,19 @@ def text_segment(obj):
     return code, {o + k for o, size, *_ in relocs for k in range(size)}
 
 
+def flags_for(src):
+    """The project flags, or the ones a `// FLAGS: ...` line in the file gives instead (the original build did not
+    compile every file alike: e.g. some files lack -zu, which shows in their va_list)."""
+    m = FILE_FLAGS.search(src.read_bytes().decode(errors='replace'))
+    return [FLAGS[0], *m.group(1).split(), FLAGS[-1]] if m else list(FLAGS)
+
+
 def compile_c(src):
     if b'\n' in src.read_bytes().replace(b'\r\n', b''):
         sys.exit(f'{src}: needs CRLF line endings (Watcom 11.0c miscounts #line on LF files); see .gitattributes')
     with tempfile.TemporaryDirectory() as d:
         obj = pathlib.Path(d) / 'o.obj'
-        r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), *FLAGS, f'-fo={obj}', str(src)],
+        r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), *flags_for(src), f'-fo={obj}', str(src)],
                            env=ENV, capture_output=True, text=True, cwd=src.parent)
         if r.returncode:
             sys.exit(f'{src}: compile failed\n{r.stdout}{r.stderr}')

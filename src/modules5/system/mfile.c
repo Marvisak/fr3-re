@@ -5,109 +5,112 @@
 
 typedef struct {
     unsigned int bits;
-} MemPoolHandle;
+} MEMORY_POOL;
 
-/* Addresses are kept as ints: the original compares them signed. */
-typedef struct {
-    int data;
-    int pos;
-    int size;
-} MFile;
+/* FR2's MEMORY_FILE has `unsigned char *file_start, *file_current`; FR3 compares them signed, so ints here. */
+typedef struct MEMORY_FILE {
+    int file_start;
+    int file_current;
+    int length;
+} MEMORY_FILE, memory_file;
 
-/* zlib 1.1.3 as this build modified it: no zalloc/zfree/opaque (state comes from SafeAlloc on a global pool),
-   fields reordered. 0x2c bytes; inflate uses +0 next_in, +4 next_out, +8 avail_in, +0x10 avail_out, +0x18 msg,
-   +0x1c state. */
-typedef struct {
-    char *next_in;
-    char *next_out;
-    int avail_in;
-    int field_0c;
-    int avail_out;
-    int fields[6];
-} ZStream;
+/* zlib 1.1.3 as Razorworks modified it (FR2 debug info: Z_STREAM_STRUCT): no zalloc/zfree/opaque, fields reordered. */
+typedef struct Z_STREAM_STRUCT {
+    unsigned char *next_in;
+    unsigned char *next_out;
+    unsigned int avail_in;
+    unsigned int total_in;
+    unsigned int avail_out;
+    unsigned int total_out;
+    char *msg;
+    struct internal_state *state;
+    int data_type;
+    unsigned int adler;
+    unsigned int reserved;
+} z_stream;
 
-extern void ErrorSetLocation(const char *file, int line, int flags);
-extern void ErrorPrintf(const char *fmt, ...);
-#define ERROR1(msg, a) { ErrorSetLocation(__FILE__, __LINE__, 0); ErrorPrintf(msg, a); }
+extern void set_error_location(const char *file, int line, int flags);
+extern void error_printf(const char *fmt, ...);
+#define ERROR1(msg, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(msg, a); }
 
-extern int FileExists(const char *name);
-extern void *SafeAlloc(MemPoolHandle pool, int size, int align);
-extern void SafeFree(MemPoolHandle pool, void *p);
-extern int FileLoad(MemPoolHandle pool, const char *name, MFile *file, int align, int flags);
-extern int FileFreeData(MemPoolHandle pool, void *data);
-extern int inflateInit_(ZStream *strm, const char *version, int stream_size);
-extern int inflate(ZStream *strm, int flush);
-extern int inflateEnd(ZStream *strm);
+extern int file_exists(const char *name);
+extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align);
+extern void safe_free(MEMORY_POOL pool, void *p);
+extern int load_file_to_memory(MEMORY_POOL pool, const char *name, MEMORY_FILE *file, int align, int flags);
+extern int free_file_memory(MEMORY_POOL pool, void *data);
+extern int inflateInit_(z_stream *strm, const char *version, int stream_size);
+extern int inflate(z_stream *strm, int flush);
+extern int inflateEnd(z_stream *strm);
 
 // FUNCTION: 0x401810
-MFile *MFileOpenAligned(MemPoolHandle pool, const char *name, int align)
+MEMORY_FILE *safe_memory_file_open_aligned(MEMORY_POOL pool, const char *name, int align)
 {
-    MFile *file;
+    MEMORY_FILE *file;
 
-    if (!FileExists(name)) {
+    if (!file_exists(name)) {
         return 0;
     }
-    file = SafeAlloc(pool, sizeof(MFile), 0);
-    if (!FileLoad(pool, name, file, align, 1)) {
-        SafeFree(pool, file);
+    file = safe_malloc_aligned_memory(pool, sizeof(MEMORY_FILE), 0);
+    if (!load_file_to_memory(pool, name, file, align, 1)) {
+        safe_free(pool, file);
         return 0;
     }
     return file;
 }
 
 // FUNCTION: 0x401880
-MFile *MFileOpen(MemPoolHandle pool, const char *name)
+MEMORY_FILE *safe_memory_file_open(MEMORY_POOL pool, const char *name)
 {
-    return MFileOpenAligned(pool, name, 0);
+    return safe_memory_file_open_aligned(pool, name, 0);
 }
 
 // FUNCTION: 0x401890
-void MFileClose(MemPoolHandle pool, MFile *file)
+void safe_memory_file_close(MEMORY_POOL pool, MEMORY_FILE *file)
 {
-    FileFreeData(pool, (void *)file->data);
-    file->data = 0;
-    file->pos = 0;
-    file->size = 0;
-    SafeFree(pool, file);
+    free_file_memory(pool, (void *)file->file_start);
+    file->file_start = 0;
+    file->file_current = 0;
+    file->length = 0;
+    safe_free(pool, file);
 }
 
 // FUNCTION: 0x4018c0
-int MFileRead(void *dst, int size, int count, MFile *file)
+int safe_memory_file_read(void *dst, int size, int count, MEMORY_FILE *file)
 {
-    if (file->pos + size * count > file->data + file->size) {
+    if (file->file_current + size * count > file->file_start + file->length) {
         return 0;
     }
-    memcpy(dst, (void *)file->pos, size * count);
-    file->pos += size * count;
+    memcpy(dst, (void *)file->file_current, size * count);
+    file->file_current += size * count;
     return 1;
 }
 
 // FUNCTION: 0x401910
-int MFileGetc(MFile *file)
+int safe_memory_file_getc(MEMORY_FILE *file)
 {
     int c;
 
-    if (file->data + file->size <= file->pos) {
+    if (file->file_start + file->length <= file->file_current) {
         c = -1;
     } else {
-        c = *(unsigned char *)file->pos;
-        file->pos++;
+        c = *(unsigned char *)file->file_current;
+        file->file_current++;
     }
     return c;
 }
 
 // FUNCTION: 0x401940
-int MFileSeek(MFile *file, int offset, unsigned int origin)
+int safe_memory_file_seek(MEMORY_FILE *file, int offset, unsigned int origin)
 {
     switch (origin) {
     case 0:
-        file->pos = file->data + offset;
+        file->file_current = file->file_start + offset;
         break;
     case 1:
-        file->pos += offset;
+        file->file_current += offset;
         break;
     case 2:
-        file->pos = file->data + file->size - offset;
+        file->file_current = file->file_start + file->length - offset;
         break;
     default:
 #line 148 "\modules5\system\mfile.c"
@@ -118,23 +121,23 @@ int MFileSeek(MFile *file, int offset, unsigned int origin)
 }
 
 // FUNCTION: 0x4019a0
-int MFileTell(MFile *file)
+int safe_memory_file_tell(MEMORY_FILE *file)
 {
-    return file->pos - file->data;
+    return file->file_current - file->file_start;
 }
 
 // FUNCTION: 0x4019b0
-int MFileGets(char *buf, int size, MFile *file)
+int sgets(char *buf, int size, MEMORY_FILE *file)
 {
     int i;
     char *p;
 
     i = 0;
-    p = (char *)file->pos;
-    while ((int)p - file->data < file->size && i < size - 1 && *p != '\n' && *p != '\r') {
+    p = (char *)file->file_current;
+    while ((int)p - file->file_start < file->length && i < size - 1 && *p != '\n' && *p != '\r') {
         buf[i++] = *p++;
     }
-    if ((int)p - file->data < file->size && i < size - 1 && (*p == '\n' || *p == '\r')) {
+    if ((int)p - file->file_start < file->length && i < size - 1 && (*p == '\n' || *p == '\r')) {
         if (p[1] == '\n') {
             buf[i++] = p[1];
             p += 2;
@@ -143,7 +146,7 @@ int MFileGets(char *buf, int size, MFile *file)
         }
     }
     buf[i++] = '\0';
-    file->pos = (int)p;
+    file->file_current = (int)p;
     if (i == 1) {
         return 0;
     }
@@ -151,19 +154,19 @@ int MFileGets(char *buf, int size, MFile *file)
 }
 
 // FUNCTION: 0x401a70
-void *MFileInflate(MemPoolHandle pool, int *src, int srcSize, int align, int unused)
+void *uncompress_preloaded_filedata(MEMORY_POOL pool, int *src, int srcSize, int align, int unused)
 {
-    ZStream strm;
+    z_stream strm;
     void *dst;
     int size;
 
     size = *src;
-    dst = SafeAlloc(pool, size, align);
+    dst = safe_malloc_aligned_memory(pool, size, align);
     src++;
     srcSize -= 4;
     inflateInit_(&strm, "1.1.3", sizeof(strm));
     strm.next_out = dst;
-    strm.next_in = (char *)src;
+    strm.next_in = (unsigned char *)src;
     strm.avail_out = size;
     strm.avail_in = srcSize;
     inflate(&strm, 0);

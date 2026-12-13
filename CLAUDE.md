@@ -11,8 +11,26 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 - Never commit game files (`Versions/`, `ghidra/`, `3rdparty/`) or run StarForce-protected exes (RU `FR3.EXE`).
 - Sources in `src/` must have **CRLF** line endings (`.gitattributes` enforces it; `match.py` refuses LF).
   Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked into the code.
+- Don't edit `src/` with Git Bash `sed -i`: it silently turns CRLF into LF. Use Python (bytes) or the Edit tool.
+- Per-file flags: a `// FLAGS: ...` line in a source file replaces the default flags (everything between `-zq` and
+  `-i=`). Use it only with evidence; e.g. the string-helper object has no `-zu` (its `va_list` is the near form).
 - Ghidra-side scripts run with `tools/.venv-mcp/Scripts/python`; plain tools with system `python`.
 - Commit with the attribution line from the session instructions. The pre-commit hook redraws the progress card.
+
+## FR2 debug symbols (names and types)
+
+`Versions/fr2-special` holds a **Ford Racing 2 PS2 preview (July 2003, SLUS_207.88)** with full `.mdebug` stabs: every
+engine function name, parameter and local names, struct definitions. It's FR2 on the older `modules4` engine and
+compiled by PS2 GCC, so **never copy code shape from it**: use it for names, types and file structure only.
+`python tools/mdebug.py Versions/fr2-special/iso/SLUS_207.88 dump ref/fr2` writes one text file per source file plus
+`ref/fr2/INDEX.txt` (git-ignored). Look up a function there before naming it. Confirmed so far: `mfile.c`
+(`safe_memory_file_*`, `sgets`, `uncompress_preloaded_filedata`, `MEMORY_FILE`), the string helpers
+(`safe_sprintf`/`safe_strcpy`/`safe_strcat`/`safe_wcscpy`/`safe_wcscat`, `safe_sprintf_internal_buffer[8192]`),
+zlib (`Z_STREAM_STRUCT` reordered, no allocator fields; same file order as FR3 plus `compress.c`).
+
+Naming: original names where FR2 has them; otherwise ours in the engine's style (snake_case functions,
+`UPPER_CASE` struct tags/typedefs, `initialise_`/British spelling). FR3-only code (asyncfc.c updates, memory pools)
+has our names.
 
 ## Workflow for a function / file
 
@@ -93,6 +111,10 @@ Worked:
   matched where `return pools[numPools++].handle;` didn't. Try both directions.
 - **Statement placement around calls decides spills.** `size = *src; dst = SafeAlloc(...); src++; srcSize -= 4;`
   matched; `*src++` before the call, or the adjustments elsewhere, spilled a different value.
+- **Razorworks edited zlib 1.1.3.** Start from the stock source in `3rdparty/zlib-1.1.3`, but expect changes:
+  `adler32` has `if (len < NMAX) k = len; else k = NMAX;` instead of the `?:` (the ternary spills through the
+  stack), the stream struct is reordered, and allocation goes through the engine. zlib uses the default flags.
+- `?:` and `if`/`else` compile differently in Watcom: a ternary assignment can go through a stack temporary.
 - docs/nonmatching.md has a "solved, and how" table: check it when a symptom looks familiar.
 
 - **Byte-identical code can still be wrong.** Relocated bytes (addresses) aren't compared as bytes, so two stores

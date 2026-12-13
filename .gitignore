@@ -13,3 +13,4 @@ ghidra/
 3rdparty/
 scratch/
 *.err
+ref/

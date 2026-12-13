@@ -9,22 +9,22 @@ typedef struct {
     int size;
     void *mem;
     unsigned char guard[0x78];
-} AlignedHeader;
+} ALIGNED_HEADER;
 
-#define HEADER(p) ((AlignedHeader *)((unsigned int)(p) - sizeof(AlignedHeader)))
+#define HEADER(p) ((ALIGNED_HEADER *)((unsigned int)(p) - sizeof(ALIGNED_HEADER)))
 
 // FUNCTION: 0x401190
-void *AlignedAlloc(int size, unsigned int align)
+void *aligned_malloc(int size, unsigned int align)
 {
     char *mem;
     char *p;
-    AlignedHeader *header;
+    ALIGNED_HEADER *header;
 
     if (!(align > 16)) {
         align = 16;
     }
     mem = malloc(size + 0x100 + align);
-    p = mem + sizeof(AlignedHeader);
+    p = mem + sizeof(ALIGNED_HEADER);
     p = (char *)(((unsigned int)p + (align - 1)) & -align);
     header = HEADER(p);
     header->size = size;
@@ -35,13 +35,13 @@ void *AlignedAlloc(int size, unsigned int align)
 }
 
 // FUNCTION: 0x4011f0
-void AlignedFree(void *p)
+void aligned_free(void *p)
 {
     free(HEADER(p)->mem);
 }
 
 // FUNCTION: 0x401200
-int AlignedSize(void *p)
+int aligned_size(void *p)
 {
     return HEADER(p)->size;
 }

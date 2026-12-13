@@ -2,66 +2,66 @@
    Original range 0x401010-0x401177. Function names are ours; the original's are unknown. */
 
 #define NULL ((void *)0)
-#define MAX_ASYNC_UPDATES 16
+#define MAX_ASYNCHRONOUS_FILE_UPDATES 16
 
-typedef void (*AsyncUpdateFn)(void *data);
+typedef void (*ASYNC_UPDATE_FUNCTION)(void *data);
 
 typedef struct {
-    AsyncUpdateFn fn;
+    ASYNC_UPDATE_FUNCTION fn;
     void *data;
-} AsyncUpdate;
+} ASYNC_UPDATE;
 
-extern void ErrorSetLocation(const char *file, int line, int flags);
-extern void ErrorPrintf(const char *fmt, ...);
-#define ERROR(msg) { ErrorSetLocation(__FILE__, __LINE__, 0); ErrorPrintf(msg); }
+extern void set_error_location(const char *file, int line, int flags);
+extern void error_printf(const char *fmt, ...);
+#define ERROR(msg) { set_error_location(__FILE__, __LINE__, 0); error_printf(msg); }
 
-static AsyncUpdate asyncUpdates[MAX_ASYNC_UPDATES];
+static ASYNC_UPDATE asynchronous_file_updates[MAX_ASYNCHRONOUS_FILE_UPDATES];
 
 // FUNCTION: 0x401010
-void AsyncInitUpdates(void)
+void initialise_asynchronous_file_updates(void)
 {
     int i;
 
-    for (i = 0; i < MAX_ASYNC_UPDATES; i++) {
-        asyncUpdates[i].fn = NULL;
-        asyncUpdates[i].data = NULL;
+    for (i = 0; i < MAX_ASYNCHRONOUS_FILE_UPDATES; i++) {
+        asynchronous_file_updates[i].fn = NULL;
+        asynchronous_file_updates[i].data = NULL;
     }
 }
 
 // FUNCTION: 0x401030
-void AsyncAddUpdate(AsyncUpdateFn fn, void *data)
+void add_asynchronous_file_update(ASYNC_UPDATE_FUNCTION fn, void *data)
 {
     int i;
 
-    for (i = 0; i < MAX_ASYNC_UPDATES; i++) {
-        if (asyncUpdates[i].fn == fn) {
+    for (i = 0; i < MAX_ASYNCHRONOUS_FILE_UPDATES; i++) {
+        if (asynchronous_file_updates[i].fn == fn) {
 #line 69 "\modules5\system\asyncfc.c"
             ERROR("Unable to add an asynchronous file update function - it already exists");
         }
     }
     i = 0;
-    while (asyncUpdates[i].fn != NULL) {
+    while (asynchronous_file_updates[i].fn != NULL) {
         i++;
-        if (i >= MAX_ASYNC_UPDATES) {
+        if (i >= MAX_ASYNCHRONOUS_FILE_UPDATES) {
 #line 93
             ERROR("Unable to add asynchronous file update function");
             return;
         }
     }
-    asyncUpdates[i].fn = fn;
-    asyncUpdates[i].data = data;
+    asynchronous_file_updates[i].fn = fn;
+    asynchronous_file_updates[i].data = data;
 }
 
 // FUNCTION: 0x4010c0
-void AsyncRemoveUpdate(AsyncUpdateFn fn)
+void remove_asynchronous_file_update(ASYNC_UPDATE_FUNCTION fn)
 {
     int i;
     int removed;
 
-    for (i = 0, removed = 0; i < MAX_ASYNC_UPDATES; i++) {
-        if (asyncUpdates[i].fn == fn) {
-            asyncUpdates[i].fn = NULL;
-            asyncUpdates[i].data = NULL;
+    for (i = 0, removed = 0; i < MAX_ASYNCHRONOUS_FILE_UPDATES; i++) {
+        if (asynchronous_file_updates[i].fn == fn) {
+            asynchronous_file_updates[i].fn = NULL;
+            asynchronous_file_updates[i].data = NULL;
             removed++;
         }
     }
@@ -75,13 +75,13 @@ void AsyncRemoveUpdate(AsyncUpdateFn fn)
 }
 
 // FUNCTION: 0x401140
-void AsyncCallUpdates(void)
+void call_asynchronous_file_updates(void)
 {
     int i;
 
-    for (i = 0; i < MAX_ASYNC_UPDATES; i++) {
-        if (asyncUpdates[i].fn != NULL) {
-            asyncUpdates[i].fn(asyncUpdates[i].data);
+    for (i = 0; i < MAX_ASYNCHRONOUS_FILE_UPDATES; i++) {
+        if (asynchronous_file_updates[i].fn != NULL) {
+            asynchronous_file_updates[i].fn(asynchronous_file_updates[i].data);
         }
     }
 }

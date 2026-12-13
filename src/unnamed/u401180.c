@@ -4,7 +4,7 @@
 int g_582ab0 = 0; /* initialised: it sits in _DATA, right before memalloc.c's */
 
 // FUNCTION: 0x401180
-void Set582ab0(int value)
+void set_582ab0(int value)
 {
     g_582ab0 = value;
 }

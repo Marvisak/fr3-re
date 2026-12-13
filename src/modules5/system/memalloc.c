@@ -1,8 +1,8 @@
-/* \modules5\system\memalloc.c - named memory pools that count allocations and bytes, and a log of them.
+/* \modules5\system\memalloc.c - named memory memory_pools that count allocations and bytes, and a log of them.
    Original range 0x4012a0-0x40180a. The PC build has no __FILE__ reference; the name comes from the PS2 build, where
    memalloc.c follows asyncfc.c too. Function names are ours. */
 
-#define MAX_POOLS 256
+#define MAX_MEMORY_POOLS 256
 #define POOL_MAGIC 9
 #define POOL_TAG 2
 
@@ -13,159 +13,159 @@ typedef struct {
     unsigned int hasChildren : 1;
     unsigned int parent : 12;
     unsigned int tag : 2;
-} MemPoolHandle;
+} MEMORY_POOL;
 
 typedef struct {
-    MemPoolHandle handle;
+    MEMORY_POOL handle;
     int numAllocs;
     unsigned int bytes;
     char name[60];
-} MemPool;
+} MEMORY_POOL_DETAILS;
 
-extern void StrCopyN(char *dst, int size, const char *src);
-extern void LogReset(const char *path);
-extern void LogPrintf(const char *file, const char *fmt, ...);
+extern void safe_strcpy(char *dst, int size, const char *src);
+extern void reset_log_file(const char *path);
+extern void log_printf(const char *file, const char *fmt, ...);
 
-/* Initialised, so in _DATA (0x582ab4-0x582abc); pools and memTotal are in _BSS (0x59c090, 0x5a0890). */
-MemPoolHandle tempPool = { 0xf, 0xfff, 0, 0, 0xfff, 3 }; /* 0xfffcffff: no pool yet */
-int numPools = 0;
-int poolsEnabled = 0;
-static MemPool pools[MAX_POOLS];
-unsigned int memTotal;
+/* Initialised, so in _DATA (0x582ab4-0x582abc); memory_pools and memory_pools_total are in _BSS (0x59c090, 0x5a0890). */
+MEMORY_POOL temporary_memory_pool = { 0xf, 0xfff, 0, 0, 0xfff, 3 }; /* 0xfffcffff: no pool yet */
+int number_of_memory_pools = 0;
+int memory_pools_enabled = 0;
+static MEMORY_POOL_DETAILS memory_pools[MAX_MEMORY_POOLS];
+unsigned int memory_pools_total;
 
-MemPoolHandle MemCreatePool(const char *name);
-void MemLogChildren(int parent);
+MEMORY_POOL create_memory_pool(const char *name);
+void log_memory_pool_children(int parent);
 
 // FUNCTION: 0x4012a0
-void MemInit(void)
+void initialise_memory_pools(void)
 {
-    poolsEnabled = 1;
-    numPools = 0;
-    tempPool = MemCreatePool("Temporary");
-    LogReset("logfile\\memory.log");
+    memory_pools_enabled = 1;
+    number_of_memory_pools = 0;
+    temporary_memory_pool = create_memory_pool("Temporary");
+    reset_log_file("logfile\\memory.log");
 }
 
 // FUNCTION: 0x4012e0
-MemPoolHandle MemCreatePool(const char *name)
+MEMORY_POOL create_memory_pool(const char *name)
 {
-    MemPoolHandle handle;
+    MEMORY_POOL handle;
 
-    pools[numPools].handle.magic = POOL_MAGIC;
-    pools[numPools].handle.index = numPools;
-    pools[numPools].handle.tag = POOL_TAG;
-    pools[numPools].numAllocs = 0;
-    pools[numPools].handle.child = 0;
-    pools[numPools].bytes = 0;
-    pools[numPools].handle.hasChildren = 0;
-    pools[numPools].handle.parent = 0;
-    StrCopyN(pools[numPools].name, sizeof(pools[numPools].name), name);
-    handle = pools[numPools].handle;
-    numPools++;
+    memory_pools[number_of_memory_pools].handle.magic = POOL_MAGIC;
+    memory_pools[number_of_memory_pools].handle.index = number_of_memory_pools;
+    memory_pools[number_of_memory_pools].handle.tag = POOL_TAG;
+    memory_pools[number_of_memory_pools].numAllocs = 0;
+    memory_pools[number_of_memory_pools].handle.child = 0;
+    memory_pools[number_of_memory_pools].bytes = 0;
+    memory_pools[number_of_memory_pools].handle.hasChildren = 0;
+    memory_pools[number_of_memory_pools].handle.parent = 0;
+    safe_strcpy(memory_pools[number_of_memory_pools].name, sizeof(memory_pools[number_of_memory_pools].name), name);
+    handle = memory_pools[number_of_memory_pools].handle;
+    number_of_memory_pools++;
     return handle;
 }
 
 // FUNCTION: 0x401390
-MemPoolHandle MemCreateSubPool(MemPoolHandle parent, const char *name)
+MEMORY_POOL create_memory_sub_pool(MEMORY_POOL parent, const char *name)
 {
-    MemPoolHandle handle;
+    MEMORY_POOL handle;
 
-    pools[numPools].handle.magic = POOL_MAGIC;
-    pools[numPools].handle.index = numPools;
-    pools[numPools].handle.child = 1;
-    pools[numPools].handle.tag = POOL_TAG;
-    pools[numPools].handle.hasChildren = 0;
-    pools[numPools].handle.parent = parent.index;
-    pools[numPools].numAllocs = 0;
-    pools[numPools].bytes = 0;
-    StrCopyN(pools[numPools].name, sizeof(pools[numPools].name), name);
-    handle = pools[numPools].handle;
-    numPools++;
-    pools[handle.parent].handle.hasChildren = 1;
+    memory_pools[number_of_memory_pools].handle.magic = POOL_MAGIC;
+    memory_pools[number_of_memory_pools].handle.index = number_of_memory_pools;
+    memory_pools[number_of_memory_pools].handle.child = 1;
+    memory_pools[number_of_memory_pools].handle.tag = POOL_TAG;
+    memory_pools[number_of_memory_pools].handle.hasChildren = 0;
+    memory_pools[number_of_memory_pools].handle.parent = parent.index;
+    memory_pools[number_of_memory_pools].numAllocs = 0;
+    memory_pools[number_of_memory_pools].bytes = 0;
+    safe_strcpy(memory_pools[number_of_memory_pools].name, sizeof(memory_pools[number_of_memory_pools].name), name);
+    handle = memory_pools[number_of_memory_pools].handle;
+    number_of_memory_pools++;
+    memory_pools[handle.parent].handle.hasChildren = 1;
     return handle;
 }
 
 // FUNCTION: 0x4014a0
-MemPoolHandle MemGetTempPool(void)
+MEMORY_POOL get_temporary_memory_pool(void)
 {
-    return tempPool;
+    return temporary_memory_pool;
 }
 
 // FUNCTION: 0x4014b0
-int MemIsValidPool(MemPoolHandle handle)
+int is_valid_memory_pool(MEMORY_POOL handle)
 {
-    if (handle.magic != POOL_MAGIC || handle.tag != POOL_TAG || handle.index >= MAX_POOLS
-            || handle.parent >= MAX_POOLS) {
+    if (handle.magic != POOL_MAGIC || handle.tag != POOL_TAG || handle.index >= MAX_MEMORY_POOLS
+            || handle.parent >= MAX_MEMORY_POOLS) {
         return 0;
     }
     return 1;
 }
 
 // FUNCTION: 0x401500
-void MemAddAlloc(MemPoolHandle handle, int size)
+void add_memory_pool_allocation(MEMORY_POOL handle, int size)
 {
-    pools[handle.index].numAllocs++;
-    pools[handle.index].bytes += size;
+    memory_pools[handle.index].numAllocs++;
+    memory_pools[handle.index].bytes += size;
     while (handle.child) {
-        handle = pools[handle.parent].handle;
-        pools[handle.index].numAllocs++;
-        pools[handle.index].bytes += size;
+        handle = memory_pools[handle.parent].handle;
+        memory_pools[handle.index].numAllocs++;
+        memory_pools[handle.index].bytes += size;
     }
 }
 
 // FUNCTION: 0x401590
-void MemRemoveAlloc(MemPoolHandle handle, int size)
+void remove_memory_pool_allocation(MEMORY_POOL handle, int size)
 {
-    pools[handle.index].numAllocs--;
-    pools[handle.index].bytes -= size;
+    memory_pools[handle.index].numAllocs--;
+    memory_pools[handle.index].bytes -= size;
     while (handle.child) {
-        handle = pools[handle.parent].handle;
-        pools[handle.index].numAllocs--;
-        pools[handle.index].bytes -= size;
+        handle = memory_pools[handle.parent].handle;
+        memory_pools[handle.index].numAllocs--;
+        memory_pools[handle.index].bytes -= size;
     }
 }
 
 // FUNCTION: 0x401620
-int MemGetNumAllocs(MemPoolHandle handle)
+int get_memory_pool_allocation_count(MEMORY_POOL handle)
 {
-    return pools[handle.index].numAllocs;
+    return memory_pools[handle.index].numAllocs;
 }
 
 // FUNCTION: 0x401640
-unsigned int MemGetBytes(MemPoolHandle handle)
+unsigned int get_memory_pool_allocated_bytes(MEMORY_POOL handle)
 {
-    return pools[handle.index].bytes;
+    return memory_pools[handle.index].bytes;
 }
 
 // FUNCTION: 0x401660
-void MemLogPools(int children)
+void log_memory_pools(int children)
 {
     int i;
 
-    memTotal = 0;
-    LogPrintf("memory.log", "Number_of_allocations\tTotal_amount_of_memory_allocated(kb)\tName");
-    for (i = 0; i < numPools; i++) {
-        if (!pools[i].handle.child) {
-            LogPrintf("memory.log", "%03d\t%5.1f\t\"%s\"", pools[i].numAllocs, pools[i].bytes / 1024.0f, pools[i].name);
-            memTotal += pools[i].bytes;
-            if (children && pools[i].handle.hasChildren) {
-                MemLogChildren(i);
+    memory_pools_total = 0;
+    log_printf("memory.log", "Number_of_allocations\tTotal_amount_of_memory_allocated(kb)\tName");
+    for (i = 0; i < number_of_memory_pools; i++) {
+        if (!memory_pools[i].handle.child) {
+            log_printf("memory.log", "%03d\t%5.1f\t\"%s\"", memory_pools[i].numAllocs, memory_pools[i].bytes / 1024.0f, memory_pools[i].name);
+            memory_pools_total += memory_pools[i].bytes;
+            if (children && memory_pools[i].handle.hasChildren) {
+                log_memory_pool_children(i);
             }
         }
     }
-    LogPrintf("memory.log", "Total memory allocated: %u", memTotal);
+    log_printf("memory.log", "Total memory allocated: %u", memory_pools_total);
 }
 
 // FUNCTION: 0x401740
-void MemLogChildren(int parent)
+void log_memory_pool_children(int parent)
 {
     int i;
 
-    for (i = parent + 1; i < numPools; i++) {
-        if (pools[i].handle.child && pools[i].handle.parent == parent) {
-            LogPrintf("memory.log", "%03d\t%5.1f\t\"%s\"", pools[i].numAllocs, pools[i].bytes / 1024.0f, pools[i].name);
-            memTotal += pools[i].bytes;
-            if (pools[i].handle.hasChildren) {
-                MemLogChildren(i);
+    for (i = parent + 1; i < number_of_memory_pools; i++) {
+        if (memory_pools[i].handle.child && memory_pools[i].handle.parent == parent) {
+            log_printf("memory.log", "%03d\t%5.1f\t\"%s\"", memory_pools[i].numAllocs, memory_pools[i].bytes / 1024.0f, memory_pools[i].name);
+            memory_pools_total += memory_pools[i].bytes;
+            if (memory_pools[i].handle.hasChildren) {
+                log_memory_pool_children(i);
             }
         }
     }
