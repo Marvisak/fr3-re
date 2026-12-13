@@ -45,8 +45,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 34 | `40c790-40c8e9` | 4 | 4 | ? | unnamed/memstat.c |
 | 35 | `40c8f0-40c921` | 4 | 4 | ? | unnamed/stubs40c8f0.c |
 | 36 | `40c930-40ca4b` | 6 | 6 | ? | unnamed/wstring.c |
-| 37 | `40ca50-40ca93` | 1 |  | ? |  |
-| 38 | `40caa0-40dc57` | 6 |  | ? |  |
+| 37 | `40ca50-40ca93` | 1 | 1 | ? | unnamed/dxerror.c |
+| 38 | `40caa0-40dc57` | 6 | 6 | ? | unnamed/getdxver.c |
 | 39 | `40dc60-40de86` | 13 |  | ? |  |
 | 40 | `40de90-40e8f7` | 28 |  | \modules5\graphics\fontsys.c |  |
 | 41 | `40e900-40ed1b` | 2 |  | ? |  |

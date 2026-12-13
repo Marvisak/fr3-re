@@ -298,7 +298,13 @@ address,name,kind,first seen
 0x0040c9d0,wchar_to_char_,code,src\unnamed\wstring.c
 0x0040ca10,wtoi_,code,src\unnamed\wstring.c
 0x0040ca30,wtof_,code,src\unnamed\wstring.c
-0x0040caa0,GetDXVersion_,code,src\unnamed\winmain.c
+0x0040ca50,get_dx_error_name_,code,src\unnamed\dxerror.c
+0x0040caa0,GetDXVersion_,code,src\unnamed\getdxver.c
+0x0040cbc0,GetDirectXVersionViaDxDiag_,code,src\unnamed\getdxver.c
+0x0040cdd0,GetDirectXVerionViaFileVersions_,code,src\unnamed\getdxver.c
+0x0040db10,GetFileVersion_,code,src\unnamed\getdxver.c
+0x0040dbe0,MakeInt64_,code,src\unnamed\getdxver.c
+0x0040dc20,CompareLargeInts_,code,src\unnamed\getdxver.c
 0x0042fe10,get_movie_streaming_in_progress_,code,src\modules5\system\pc\asyncf.c
 0x004912c0,game_main_,code,src\unnamed\winmain.c
 0x00533040,fprintf_,code,src\unnamed\memstat.c
@@ -390,6 +396,11 @@ address,name,kind,first seen
 0x005879e8,_file_system_cd_status,data,src\modules5\system\pc\files.c
 0x005879ec,_memory_card_busy_polls,data,src\modules5\system\pc\memcard.c
 0x005879f0,_memory_card_batch_processing,data,src\modules5\system\pc\memcard.c
+0x005879f4,_dx_errors,data,src\unnamed\dxerror.c
+0x0058c784,_number_of_dx_errors,data,src\unnamed\dxerror.c
+0x0058c788,_dx_unknown_error,data,src\unnamed\dxerror.c
+0x00595ca4,_IID_IDxDiagProvider,data,src\unnamed\getdxver.c
+0x00595cb4,_CLSID_DxDiagProvider,data,src\unnamed\getdxver.c
 0x0059c010,_asynchronous_file_updates,data,src\modules5\system\asyncfc.c
 0x0059c090,_memory_pools,data,src\modules5\system\memalloc.c
 0x005a0890,_memory_pools_total,data,src\modules5\system\memalloc.c
