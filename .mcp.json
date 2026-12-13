@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "ghidra": {
-      "command": "tools/.venv-mcp/Scripts/ghidra-mcp.exe",
-      "args": ["--headless", "--binary", "ghidra/fr3.exe", "--project", "ghidra", "--project-name", "fr3",
-               "--ghidra-install-dir", "tools/ghidra_12.2_PUBLIC", "--save"]
-    }
-  }
-}
