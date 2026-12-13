@@ -26,6 +26,7 @@ Evidence that this is the exact compiler:
 | `-of` | stack frame when a function has stack locals | memalloc.c log functions |
 | `-fp5` | Pentium FPU scheduling (also changes integer code) | mfile.c `MFileGetc`, `MFileTell` |
 | `-zu` | SS != DS: EBP never used as a data pointer | mfile.c `MFileGets`, asyncfc.c register/store order |
+| `-oh` | repeat optimisations | memalloc.c loop registers, mfile.c `MFileSeek` |
 | x87 FPU, `math387r` | inline 387 code | `math387r.lib` matches |
 
 Not yet pinned: `-5r` vs `-6r`, `-fp5` vs `-fp6`, `-zp` (structure packing).

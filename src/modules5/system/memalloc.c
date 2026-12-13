@@ -47,6 +47,8 @@ void MemInit(void)
 // FUNCTION: 0x4012e0
 MemPoolHandle MemCreatePool(const char *name)
 {
+    MemPoolHandle handle;
+
     pools[numPools].handle.magic = POOL_MAGIC;
     pools[numPools].handle.index = numPools;
     pools[numPools].handle.tag = POOL_TAG;
@@ -56,7 +58,9 @@ MemPoolHandle MemCreatePool(const char *name)
     pools[numPools].handle.hasChildren = 0;
     pools[numPools].handle.parent = 0;
     StrCopyN(pools[numPools].name, sizeof(pools[numPools].name), name);
-    return pools[numPools++].handle;
+    handle = pools[numPools].handle;
+    numPools++;
+    return handle;
 }
 
 // FUNCTION: 0x401390

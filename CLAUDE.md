@@ -29,13 +29,14 @@ Byte-exact decompilation of Ford Racing 3 (`fr3.exe`, Czech retail build of Dec 
 ## Toolchain facts (see docs/toolchain.md)
 
 - Watcom C/C++ 11.0c (`3rdparty/watcom11c`, from `tools/get_watcom.sh`). Plain C. Flags in `tools/match.py`:
-  `-5r -s -otexan -of -fp5 -zu`. How each was found:
+  `-5r -s -otexanh -of -fp5 -zu`. How each was found:
   - `-s -otexan`: block layout of the first function (`-ox`/`-os` differ).
   - `-of`: memalloc.c's log functions; only functions with stack locals get `push ebp; mov ebp,esp`.
   - `-fp5` (or `-fp6`): changes *integer* code too (loads into registers instead of memory operands):
     fixed `MFileGetc`/`MFileTell`. `-fp3`/`-fpi87` don't.
   - `-zu` (SS != DS): EBP is never used as a data pointer; fixed `MFileGets` and the register order in
     `AsyncRemoveUpdate` and store order in `AsyncAddUpdate`.
+  - `-oh` (repeat optimisations): fixed register choices in memalloc.c loops and mfile.c's switch.
   - `-5r` vs `-6r` identical so far; `-4r` breaks things.
 - Compiler version: `python tools/compilers.py 3rdparty/watcom11c 3rdparty/ow10 ...` compiles everything with several
   builds. Open Watcom 1.1/1.2/1.3 change asyncfc.c by 39-88 bytes per function (ruled out); OW 1.0 gives identical
@@ -84,7 +85,12 @@ Worked:
 - Struct fields compared signed (`jle`/`jg`) are ints, not pointers (Watcom compares pointers unsigned).
 - `memcpy` with a variable size is inlined (`rep movsd` + `rep movsb`) even without `-oi`; `memset` is called.
 
+- **Temporaries change everything.** `bytes = size * count;` used three times did not match; writing `size * count`
+  each time (the compiler's CSE does the rest) did. Conversely `handle = pools[n].handle; numPools++; return handle;`
+  matched where `return pools[numPools++].handle;` didn't. Try both directions.
+- **Statement placement around calls decides spills.** `size = *src; dst = SafeAlloc(...); src++; srcSize -= 4;`
+  matched; `*src++` before the call, or the adjustments elsewhere, spilled a different value.
+- docs/nonmatching.md has a "solved, and how" table: check it when a symptom looks familiar.
+
 Did not help (for the open cases in docs/nonmatching.md):
-- Register-choice differences inside loops (memalloc.c `MemAddAlloc`) resisted every loop shape and `-o` letter so
-  far. Park them early; there are thousands of functions with structure still to get right.
-- `-oh`, `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no help so far.
+- `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

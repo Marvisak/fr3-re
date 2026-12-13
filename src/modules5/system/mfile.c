@@ -14,7 +14,9 @@ typedef struct {
     int size;
 } MFile;
 
-/* zlib's stream as this build lays it out (inflateInit_ is passed a size of 0x2c). */
+/* zlib 1.1.3 as this build modified it: no zalloc/zfree/opaque (state comes from SafeAlloc on a global pool),
+   fields reordered. 0x2c bytes; inflate uses +0 next_in, +4 next_out, +8 avail_in, +0x10 avail_out, +0x18 msg,
+   +0x1c state. */
 typedef struct {
     char *next_in;
     char *next_out;
@@ -72,14 +74,11 @@ void MFileClose(MemPoolHandle pool, MFile *file)
 // FUNCTION: 0x4018c0
 int MFileRead(void *dst, int size, int count, MFile *file)
 {
-    int bytes;
-
-    bytes = count * size;
-    if (file->pos + bytes > file->data + file->size) {
+    if (file->pos + size * count > file->data + file->size) {
         return 0;
     }
-    memcpy(dst, (void *)file->pos, bytes);
-    file->pos += bytes;
+    memcpy(dst, (void *)file->pos, size * count);
+    file->pos += size * count;
     return 1;
 }
 
@@ -160,11 +159,13 @@ void *MFileInflate(MemPoolHandle pool, int *src, int srcSize, int align, int unu
 
     size = *src;
     dst = SafeAlloc(pool, size, align);
+    src++;
+    srcSize -= 4;
     inflateInit_(&strm, "1.1.3", sizeof(strm));
     strm.next_out = dst;
-    strm.next_in = (char *)(src + 1);
+    strm.next_in = (char *)src;
     strm.avail_out = size;
-    strm.avail_in = srcSize - 4;
+    strm.avail_in = srcSize;
     inflate(&strm, 0);
     inflate(&strm, 4);
     inflateEnd(&strm);
