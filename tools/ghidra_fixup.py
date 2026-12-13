@@ -3,8 +3,10 @@
    IAT slots get external references here, and `jmp dword ptr [IAT]` stubs become thunks of their import.
 2. Win32 API signatures (stdcall) come from Ghidra's Windows type archive.
 3. Known engine helpers get names and prototypes (variadic ones must be __cdecl); missing functions are created.
-4. Watcom runtime functions found by tools/libsyms.py (docs/library.csv) get their library names.
-5. docs/functions.csv is rewritten from Ghidra's function list, keeping the names and statuses already in it;
+4. Functions Ghidra missed (reached only through pointers) are created: Watcom starts every function on a 16-byte
+   boundary, so each 16-aligned spot in a gap between functions that holds code and not padding or a jump table.
+5. Watcom runtime functions found by tools/libsyms.py (docs/library.csv) get their library names.
+6. docs/functions.csv is rewritten from Ghidra's function list, keeping the names and statuses already in it;
    functions inside a located runtime module get status `library`.
 Usage: tools/.venv-mcp/Scripts/python tools/ghidra_fixup.py"""
 import csv, os
@@ -78,6 +80,36 @@ with pyghidra.open_program('ghidra/fr3.exe', project_location='ghidra', project_
             ApplyFunctionSignatureCmd(fn.getEntryPoint(), sig, SourceType.USER_DEFINED).applyTo(prog)
             fn.setName(sig.getName(), SourceType.USER_DEFINED)
         print(len(KNOWN), 'helpers named')
+
+        from ghidra.app.cmd.disassemble import DisassembleCommand
+        from ghidra.app.cmd.function import CreateFunctionCmd
+        mem = prog.getMemory()
+        text = mem.getBlock('AUTO')
+        lo, hi = text.getStart().getOffset(), text.getEnd().getOffset()
+        def is_pad(b):
+            return b in (0x00, 0x90, 0x8d, 0x8b)  # zeros, nop, lea r,[r+0], mov r,r
+        created = 1
+        total_new = 0
+        while created:
+            created = 0
+            ends = sorted((f.getEntryPoint().getOffset(), f.getBody().getMaxAddress().getOffset() + 1)
+                          for f in fm.getFunctions(True) if not f.isExternal() and lo <= f.getEntryPoint().getOffset() <= hi)
+            for (s0, e0), (s1, _) in zip(ends, ends[1:]):
+                a = (e0 + 15) & ~15
+                while a < s1:
+                    b = [mem.getByte(space.getAddress(a + k)) & 0xff for k in range(8)]
+                    word = b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24
+                    at = space.getAddress(a)
+                    if not is_pad(b[0]) and not (lo <= word <= hi) and fm.getFunctionContaining(at) is None \
+                            and listing.getDefinedDataAt(at) is None:
+                        if listing.getInstructionAt(at) is None:
+                            DisassembleCommand(at, None, True).applyTo(prog)
+                        if CreateFunctionCmd(space.getAddress(a)).applyTo(prog):
+                            created += 1
+                            break
+                    a += 16
+            total_new += created
+        print(total_new, 'missed functions created')
 
         lib = list(csv.DictReader(open('docs/library.csv')))
         for r in lib:
