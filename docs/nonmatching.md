@@ -117,6 +117,15 @@ struct-typed table (`startup_messages[i].language[0]`), `if (separate)` duplicat
 `(char *)startup_messages + (i * sizeof(startup_messages[0]) + offset)` (offset loaded first, base added last).
 What did help on the way: case order 3, 2, 4, 5; `case 0: case 1: offset = 0; break; default: offset = 0;`;
 `int i` bounded by `sizeof(startup_messages) / sizeof(startup_messages[0])` (unsigned compare, keeps `i` in ESI).
+Also ruled out (Dec 2026): `*startup_messages[i]`, `(char *)startup_messages[i]`, `&startup_messages[i][0][0]`,
+`startup_messages[i][offset / 512]`, `i * sizeof(...) + (char *)startup_messages` in every grouping, `&((char *)
+startup_messages)[i * sizeof(...)] + offset`, `(unsigned)`/`(long)` casts on the index (folded away), a separate
+`int`/`unsigned j` for the second loop (function- or block-scoped), break-then-`if (i != N)`/`if (i < N)`, `goto`
+out of the loop, `long`/`unsigned long` offset, `short`/`char` index types. Lead: declaring `unsigned i` gives the
+original's exact sequence at the second strcat (`lea eax,[esi*4]; add eax,esi; shl eax,9; mov ebx,[offset];
+add eax,base`), but changes both loops to compare a pointer against `base+0x3c00` and spills `i`. So the
+original's index expression is typed or built differently from the loops' `i`; look for a spelling that gives
+only that expression unsigned arithmetic (casts on `i` itself are folded).
 
 ## BSS layout model (Watcom C front end)
 
