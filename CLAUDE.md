@@ -206,6 +206,8 @@ Worked:
 - **Ghidra misses 5-byte `jmp` tail-call wrappers** (`int safe_fread(...) { return fread(...); }` compiles to a bare
   `jmp`). A "function" calling an address not in functions.csv, or a gap holding `e9 xx xx xx xx`, is one; add it to
   docs/functions.csv and rerun `tools/filemap_ranges.py` (the zeros after it may move an object boundary).
+  A sweep (Dec 2026) added 362 such functions (referenced, 16-aligned, clean code after a ret/jmp or a switch table):
+  mostly 10-byte getters, `jmp` wrappers and `ret` stubs. Unreferenced dead code in gaps may still be missing.
 - Search loops are loop conditions: `for (i = 0; i < N && table[i].used; i++);` matched; `if (...) break;` didn't.
 - A call written in both branches (`if (a) { ...; f(); } else { ...; f(); }`) matched where one call after the
   `if` didn't: Watcom tail-merges the copies itself, the source didn't.
