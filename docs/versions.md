@@ -12,9 +12,20 @@ Build date/time below comes from the `__DATE__`/`__TIME__` string inside the exe
 | **CZ retail DVD (FR2+FR3, US-Action 2006)** | **Dec 20 2004 15:50:31** | 2004-12-20 15:52:53 | `71bfa8232193fa00e275925f6c32566d` | none | yes, with CZ/RU fonts |
 | EN/FR/ES/DE/IT ISO (2006 re-release, MDF) | Oct 06 2004 17:35:42 | 2004-10-06 16:38:10 | `bc31685b0aced81dc68c23de45036ba6` | none on exe (disc has no protection data in MDS) | text only (`TLATE_CZ.DAT`), no CZ font |
 | EN NoCD (ReLOADeD) | Oct 06 2004 15:56:54 | 2004-10-06 14:59:16 | `a457c9c6a598ebefc17fd6b878b175e8` | original was **SafeDisc** (unwrapped; `BoG_` marker and rebuilt import hints left behind) | - |
-| RU disc image | pending download | | | | |
+| RU disc (Nov 2004, `rus/FR3.EXE`) | unknown (encrypted) | 1996-04-14 (fake) | `b0ebc94edc7295c995790669d5256d7a` | **StarForce 3** (`.sforce3`/`.brick`, entropy 8.0) | - |
 | EN LGU repack | pending download | | | | |
 | CS ISO | pending download | | | | |
+
+### Prototypes (other platforms)
+
+| Build | Platform / compiler | Build date | Symbols |
+| --- | --- | --- | --- |
+| Aug 19 2004 prototype, `SLES_527.20` (PAL, VER 1.00) | PS2, MIPS ELF (EE GCC), same `../modules5/...` sources | Aug 19 2004 (disc) | none: no `.symtab`, `.mdebug.eabi64` empty |
+| Oct 27 2004 prototype, `default.xbe` | Xbox, MSVC 7.1 / XDK 5849 release libs, linked as `G:\fr3\fr3.exe` | Oct 27 2004 16:39:41 | none: no game PDB/MAP path on disc |
+
+No PC exe carries debug info either: no debug directory, nothing appended after the last section (where Watcom puts
+its own debug info). Function names will have to come from `__FILE__` paths, strings and the prototypes'
+cross-reference.
 
 ## Differences
 
