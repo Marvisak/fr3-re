@@ -167,5 +167,9 @@ Worked:
   matched (the compiler merges the two copies); one shared `free` after the `if` spilled `x` to the stack.
 - `while (*p && *p != '.') p++;` and `for (...; *p && *p != '.'; p++);` give the same loop; a `break` inside differs.
 
+- **Inline asm is `#pragma aux`, not `_asm`.** `_asm` saves EBX/ESI/EDI; a function that saves only the registers
+  its asm uses was written with a pragma-aux inline (`parm [8087] [edi]` loads a float onto the FPU stack and a
+  pointer into EDI before the code bytes; see u40a070.c).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

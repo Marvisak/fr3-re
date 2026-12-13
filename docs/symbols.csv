@@ -169,6 +169,14 @@ address,name,kind,first seen
 0x00409fd0,find_file_type_,code,src\unnamed\u409ef0.c
 0x00409ff0,find_file_hidden_,code,src\unnamed\u409ef0.c
 0x0040a000,file_extension_is_,code,src\unnamed\u409ef0.c
-0x0040b6e0,safe_malloc_aligned_memory_,code,src\unnamed\u409ef0.c
-0x0040b7a0,safe_free_,code,src\unnamed\u409ef0.c
-0x00587974,_find_file_pool,data,src\unnamed\u409ef0.c
+0x0040a070,float_to_int_,code,src\unnamed\u40a070.c
+0x0040a090,double_to_int_,code,src\unnamed\u40a070.c
+0x0040a0b0,deinitialise_floating_point_,code,src\unnamed\u40a070.c
+0x0040a0c0,initialise_floating_point_,code,src\unnamed\u40a070.c
+0x0040a0d0,set_fpu_round_nearest_,code,src\unnamed\u40a070.c
+0x0040a0e0,set_fpu_round_up_,code,src\unnamed\u40a070.c
+0x0040a100,set_fpu_round_down_,code,src\unnamed\u40a070.c
+0x0040a120,set_fpu_control_word_,code,src\unnamed\u40a070.c
+0x0040a130,set_fpu_precision_24_,code,src\unnamed\u40a070.c
+0x0040a140,set_fpu_precision_53_,code,src\unnamed\u40a070.c
+0x0040a160,set_fpu_precision_64_,code,src\unnamed\u40a070.c
