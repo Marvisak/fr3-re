@@ -65,21 +65,18 @@ typedef void   (*free_func)  OF((voidpf opaque, voidpf address));
 
 struct internal_state;
 
+/* Razorworks' z_stream (FR2 debug info: Z_STREAM_STRUCT, 44 bytes): no zalloc/zfree/opaque (the engine allocates),
+   and the output pointer moved up next to the input pointer. */
 typedef struct z_stream_s {
     Bytef    *next_in;  /* next input byte */
+    Bytef    *next_out; /* next output byte should be put there */
     uInt     avail_in;  /* number of bytes available at next_in */
     uLong    total_in;  /* total nb of input bytes read so far */
-
-    Bytef    *next_out; /* next output byte should be put there */
     uInt     avail_out; /* remaining free space at next_out */
     uLong    total_out; /* total nb of bytes output so far */
 
     char     *msg;      /* last error message, NULL if no error */
     struct internal_state FAR *state; /* not visible by applications */
-
-    alloc_func zalloc;  /* used to allocate the internal state */
-    free_func  zfree;   /* used to free the internal state */
-    voidpf     opaque;  /* private data object passed to zalloc and zfree */
 
     int     data_type;  /* best guess about the data type: ascii or binary */
     uLong   adler;      /* adler32 value of the uncompressed data */

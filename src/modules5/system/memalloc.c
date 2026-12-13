@@ -6,14 +6,7 @@
 #define POOL_MAGIC 9
 #define POOL_TAG 2
 
-typedef struct {
-    unsigned int magic : 4;
-    unsigned int index : 12;
-    unsigned int child : 1;
-    unsigned int hasChildren : 1;
-    unsigned int parent : 12;
-    unsigned int tag : 2;
-} MEMORY_POOL;
+#include "memalloc.h"
 
 typedef struct {
     MEMORY_POOL handle;
@@ -27,7 +20,7 @@ extern void reset_log_file(const char *path);
 extern void log_printf(const char *file, const char *fmt, ...);
 
 /* Initialised, so in _DATA (0x582ab4-0x582abc); memory_pools and memory_pools_total are in _BSS (0x59c090, 0x5a0890). */
-MEMORY_POOL temporary_memory_pool = { 0xf, 0xfff, 0, 0, 0xfff, 3 }; /* 0xfffcffff: no pool yet */
+MEMORY_POOL temporary_memory_pool = NO_MEMORY_POOL; /* 0xfffcffff */
 int number_of_memory_pools = 0;
 int memory_pools_enabled = 0;
 static MEMORY_POOL_DETAILS memory_pools[MAX_MEMORY_POOLS];
