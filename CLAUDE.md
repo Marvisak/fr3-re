@@ -189,5 +189,15 @@ Worked:
   nested `if (ok) { ... }` blocks ending in one `return 1;` (the original's shared return blocks come from that).
   Score such sweeps per function at its own address, ignoring stack offsets, or a length change hides progress.
 
+- **A register read but never written or saved is an uninitialised local**, not a parameter (frametime.c `check` in
+  EDI: Watcom saves only registers it modifies, and callers don't set EDI).
+- **CONST pool order follows the control-flow shape.** Two spellings with identical code put the doubles in a
+  different order; `if (bad) goto fallback; ...; } else { fallback: ... }` gave the original's order where
+  `{ ...; goto done; } fallback; done:` didn't. Check the `data:` line after a function's bytes match.
+- `a -= b; return a;` matched where `return a - b;` reordered the FPU stack (double locals in FPU registers).
+- A 64-bit store split as `x.LowPart = ...; <float statement>; x.HighPart = ...;` reproduced interleaved stores.
+- **Win32 structs are 4-packed** (SDK `pshpack4.h`): a struct holding a `LARGE_INTEGER` needs `#pragma pack(4)`
+  or its `__int64` member moves to +8 and the size changes (BSS size class too).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

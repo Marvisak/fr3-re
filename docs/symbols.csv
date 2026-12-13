@@ -210,6 +210,13 @@ address,name,kind,first seen
 0x0040adb0,cd_notify_handler_,code,src\unnamed\cdaudio.c
 0x0040ae90,check_cd_audio_length_,code,src\unnamed\cdaudio.c
 0x0040afb0,get_timer_elapsed_count_,code,src\unnamed\timer.c
+0x0040b010,initialise_timer_,code,src\unnamed\frametime.c
+0x0040b080,reset_timer_base_,code,src\unnamed\frametime.c
+0x0040b0b0,update_frame_time_,code,src\unnamed\frametime.c
+0x0040b1b0,get_time_in_milliseconds_,code,src\unnamed\frametime.c
+0x0040b290,get_time_in_tenths_of_milliseconds_,code,src\unnamed\frametime.c
+0x0040b380,deinitialise_timer_,code,src\unnamed\frametime.c
+0x0040b390,time_difference_,code,src\unnamed\frametime.c
 0x0040b3f0,initialise_file_system_,code,src\unnamed\winmain.c
 0x0040b6e0,safe_malloc_aligned_memory_,code,src\modules5\system\mfile.c
 0x0040b7a0,safe_free_,code,src\modules5\system\mfile.c
@@ -306,6 +313,10 @@ address,name,kind,first seen
 0x005879b4,_cd_device,data,src\unnamed\cdaudio.c
 0x005879b8,_timer_start_count,data,src\unnamed\timer.c
 0x005879c0,_timer_end_count,data,src\unnamed\timer.c
+0x005879c8,_frame_time,data,src\unnamed\frametime.c
+0x005879cc,_frame_rate,data,src\unnamed\frametime.c
+0x005879d0,_timer_base_set,data,src\unnamed\frametime.c
+0x005879d4,_last_frame_time,data,src\unnamed\frametime.c
 0x0059c010,_asynchronous_file_updates,data,src\modules5\system\asyncfc.c
 0x0059c090,_memory_pools,data,src\modules5\system\memalloc.c
 0x005a0890,_memory_pools_total,data,src\modules5\system\memalloc.c
@@ -341,5 +352,10 @@ address,name,kind,first seen
 0x005ac558,_debug_overlay_mode,data,src\unnamed\debug.c
 0x005ad15c,_cd_drive_letters,data,src\unnamed\cdaudio.c
 0x005ad1e0,_num_cd_drives,data,src\unnamed\cdaudio.c
+0x005ad1f0,_counter_tick_period,data,src\unnamed\frametime.c
+0x005ad1f8,_previous_frame_count,data,src\unnamed\frametime.c
+0x005ad200,_counter_frequency,data,src\unnamed\frametime.c
+0x005ad208,_timer_base,data,src\unnamed\frametime.c
+0x005ad214,_use_performance_counter,data,src\unnamed\frametime.c
 0x005ad2ac,_system_ticks,data,src\unnamed\debug.c
 0x005b12c0,_current_language,data,src\unnamed\winmain.c

@@ -73,6 +73,21 @@ pass i = 0..length-gap-1, swap when before(a[i+gap], a[i]) } while (swap); } whi
 rebuilt head = a[0], and `SetTempLocation` gives the head the slot nearest EBP. Simulating this needs the full temp
 list, compiler temps included, which we can't see; empirically, statements that add an early first use move slots.
 
+## get_time_in_milliseconds / get_time_in_tenths_of_milliseconds (0x40b1b0, 0x40b290, src/unnamed/frametime.c)
+
+Same control flow and instructions as the original (including the never-set local `check` in EDI); left:
+- 0x40b1b0: the 64-bit difference `count - timer_base.count` goes through its own 8-byte slot (ebp-0x1c) in the
+  original, with the low half in EDX; ours shares the slot used for `elapsed`/`count`/the return conversion and
+  puts the low half in EAX. The frame is 8 bytes larger in the original.
+- 0x40b290: the original also has an 8-byte slot (ebp-0x1c) that nothing references; EBX/ESI roles for the two
+  copies of `elapsed` are swapped; `ms` sits farther from EBP than the shared temp.
+- Both: in the fallback the original does `fild elapsed; fmul 0.001` before loading `count`; ours loads `count` first.
+Ruled out: all 24 orders of the four local declarations, `ms` block-scoped, `(DWORD)` casts on the return,
+the expression written twice instead of `ms`, a named `__int64 difference` (compiles identically), a
+`LARGE_INTEGER difference` (fixes some slots but copies through memory), `ms *= 1000.0` as a separate statement
+(what fixed update_frame_time), `abs` operand spellings (`(int)elapsed`, `(long)`, swapped), and fallback spellings
+(`(double)` casts, `(__int64)` on the product, `-=` on a copied count, factors reordered).
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |
