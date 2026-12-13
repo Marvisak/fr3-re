@@ -5,8 +5,8 @@ Bar = matching bytes / all bytes. Implemented = functions with source.
 Exact = byte-exact share of implemented bytes: a function counts only when it matches completely, weighted by size.
 Average = mean per-function score over implemented functions (score column, written by match.py: 100 for a match,
 reccmp-style instruction similarity otherwise), like mafia-re's Accuracy: partial credit, every function equal.
-Also rewrites the Functions/Matching columns of docs/file-map.md and the per-file table in README.md (between the
-`<!-- files -->` markers), so nobody edits those by hand."""
+Also rewrites the Functions/Matching columns of docs/file-map.md (nobody edits those by hand) and draws the
+per-object chart docs/progress/files.svg."""
 import collections, csv, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -45,21 +45,8 @@ fmap.write_bytes(fm.encode())
 code_objects = [o for o in objects if not o[3]]
 complete = sum(1 for o in code_objects if o[2] == o[1])
 
-# README: one row per object that has a source file, the rest summed up.
 started = [o for o in code_objects if o[4]]
 rest = [o for o in code_objects if not o[4]]
-lines = ['| # | Source | Matching | |', '| ---: | --- | ---: | --- |']
-for num, n, ok, _, source in started:
-    pct = 100 * ok / n
-    blocks = int(pct // 10)  # rounded down: an unfinished object never shows a full bar
-    links = ', '.join(f'[{s}](src/{s})' for s in source.split(', '))
-    lines.append(f'| {num} | {links} | {ok} / {n} | {'█' * blocks}{'░' * (10 - blocks)} {'✅' if ok == n else f'{pct:.0f}%'} |')
-lines.append(f'| | {len(rest)} objects without source | {sum(o[2] for o in rest)} / {sum(o[1] for o in rest):,} | |')
-readme = ROOT / 'README.md'
-rt = readme.read_bytes().decode()
-eol = '\r\n' if '\r\n' in rt else '\n'
-rt = re.sub(r'(<!-- files -->).*?(<!-- /files -->)', lambda m: m[1] + eol + eol.join(lines) + eol + m[2], rt, flags=re.S)
-readme.write_bytes(rt.encode())
 print(f'objects      {complete} of {len(code_objects)} complete, {len(started)} with source')
 
 SVG = '''<svg xmlns="http://www.w3.org/2000/svg" width="400" height="164" viewBox="0 0 400 164" role="img" aria-label="fr3.exe: {done:.2f}% decompiled">
