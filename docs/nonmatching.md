@@ -90,7 +90,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | `AlignedAlloc` | ebx/ecx swap, block placement | two statements for the rounding; `if (!(align > 16))` |
 | `MFileOpenAligned`, `MemIsValidPool` | branch layout | failure branch written first: `if (fail) return 0; ... return x;` |
 
-## display_message (0x409d00, src/unnamed/u408ec0.c)
+## display_message (0x409d00, src/unnamed/winmain.c)
 
 Only the second `safe_strcat` address differs: the original builds `i*0xa00 + &startup_messages` first, then adds
 `offset` into EBX (`mov ebx,[offset]; add ebx,eax`). Ours loads the table base into EBX first and adds `offset`

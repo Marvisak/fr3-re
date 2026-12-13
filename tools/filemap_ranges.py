@@ -5,7 +5,7 @@ while the linker pads between objects with zeros. So a zero-filled gap between t
 Names: an object is named after the `__FILE__` strings its functions reference (docs/file-map.csv, written by
 tools/ghidra_filemap.py). Objects with no such reference are left unnamed; runtime-library ones are found later.
 Usage: python tools/filemap_ranges.py"""
-import collections, csv, pathlib
+import collections, csv, pathlib, re
 import pefile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -27,7 +27,12 @@ out = ['# fr3.exe object files in link order', '',
        '(the compiler pads inside an object with no-ops). Names come from `__FILE__` strings the functions reference;',
        '`?` = no reference yet. `+` marks an object that references more than one file (a header\'s inline code, or a',
        'boundary the padding rule missed).', '',
-       '| # | Range | Functions | Matching | File |', '| --- | --- | --- | --- | --- |']
+       'Source is our file for the object (found by its `// FUNCTION:` markers); under `src/unnamed/` the name is ours.', '',
+       '| # | Range | Functions | Matching | File | Source |', '| --- | --- | --- | --- | --- | --- |']
+source = {}
+for p in sorted((ROOT / 'src').rglob('*.c')):
+    for a in re.findall(r'// FUNCTION: 0x([0-9a-fA-F]+)', p.read_text(errors='replace')):
+        source[int(a, 16)] = p.relative_to(ROOT / 'src').as_posix()
 named = 0
 for n, obj in enumerate(objects, 1):
     names = collections.Counter(owner[int(f['address'], 16)] for f in obj if int(f['address'], 16) in owner)
@@ -36,6 +41,7 @@ for n, obj in enumerate(objects, 1):
     start = int(obj[0]['address'], 16)
     end = int(obj[-1]['address'], 16) + int(obj[-1]['size'])
     ok = sum(f['status'] == 'matching' for f in obj)
-    out.append(f'| {n} | `{start:06x}-{end:06x}` | {len(obj)} | {ok or ""} | {name} |')
+    src = sorted({source[int(f['address'], 16)] for f in obj if int(f['address'], 16) in source})
+    out.append(f'| {n} | `{start:06x}-{end:06x}` | {len(obj)} | {ok or ""} | {name} | {", ".join(src)} |')
 (ROOT / 'docs' / 'file-map.md').write_text('\n'.join(out) + '\n')
 print(len(objects), 'objects,', named, 'named')

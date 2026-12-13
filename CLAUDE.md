@@ -37,7 +37,8 @@ has our names.
 1. Pick an object from `docs/file-map.md` (code is split into object files by zero padding; see below).
 2. `python tools/disasm.py <addr> [n]` for the original, `tools/.venv-mcp/Scripts/python tools/ghidra_decomp.py <addr> [n]`
    for Ghidra's C (good for structure; Watcom register params sometimes show as `unaff_EDX`).
-3. Write `src/<original path>.c` (or `src/unnamed/u<addr>.c` when the file name is unknown). Put
+3. Write `src/<original path>.c` (or `src/unnamed/<our short name>.c`, e.g. `winmain.c`, when the original name is unknown; the Source column of
+   `docs/file-map.md` links each object to its file). Put
    `// FUNCTION: 0x<addr>` on the line right before each function definition, **all functions of the object in
    original order** (the tool lays our `_TEXT` over the original starting at the first marker).
 4. `python tools/match.py <file> -v` → statuses into `docs/functions.csv`.
@@ -169,7 +170,7 @@ Worked:
 
 - **Inline asm is `#pragma aux`, not `_asm`.** `_asm` saves EBX/ESI/EDI; a function that saves only the registers
   its asm uses was written with a pragma-aux inline (`parm [8087] [edi]` loads a float onto the FPU stack and a
-  pointer into EDI before the code bytes; see u40a070.c).
+  pointer into EDI before the code bytes; see fpu.c).
 
 - **A load the compiler won't move above stores means `volatile`.** set_error_location stores two globals before
   `fild [system_ticks]` only with `extern volatile int system_ticks;` (a timer counter); otherwise the stores sink.
