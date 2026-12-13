@@ -42,3 +42,11 @@ cross-reference.
 ## Target
 
 `fr3.exe` from the CZ retail DVD, Dec 20 2004: the newest code, no DRM, Czech included, and a copy we legally own.
+
+## Running the target (Windows 11)
+
+Verified 2026-12-13: the CZ build, unpacked with `innoextract` and copied to a scratch folder, starts, plays a race
+and exits cleanly. It must run **as administrator**: at startup it opens `HKLM\Software` with `KEY_ALL_ACCESS`, and
+without admin it stops with `PROJECT:119: Failed to open software registry key`. No registry values are needed (it
+falls back to defaults and writes none itself; `CONFIG/syscfg.exe` is what writes `Empire Interactive\Ford Racing 3`).
+Saves go to `SAVEDATA/` next to the exe. Every DLL it loads (D3D8/9, DirectInput 8, DirectSound, WMV) ships with Windows 11.
