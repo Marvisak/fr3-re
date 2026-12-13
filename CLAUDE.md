@@ -29,9 +29,17 @@ Byte-exact decompilation of Ford Racing 3 (`fr3.exe`, Czech retail build of Dec 
 ## Toolchain facts (see docs/toolchain.md)
 
 - Watcom C/C++ 11.0c (`3rdparty/watcom11c`, from `tools/get_watcom.sh`). Plain C. Flags in `tools/match.py`:
-  `-5r -s -otexan -of` (register convention, no stack checks, optimise for time, traceable stack frames as needed).
-  `-of` was found on memalloc.c's log functions: only functions with stack locals get `push ebp; mov ebp,esp`.
-  `-5r`/`-6r` and the float flags (`-fpi`, `-fpi87`, `-fp3/5/6`) give identical code so far. Open Watcom 1.0 gives the same code as 11.0c for everything tested.
+  `-5r -s -otexan -of -fp5 -zu`. How each was found:
+  - `-s -otexan`: block layout of the first function (`-ox`/`-os` differ).
+  - `-of`: memalloc.c's log functions; only functions with stack locals get `push ebp; mov ebp,esp`.
+  - `-fp5` (or `-fp6`): changes *integer* code too (loads into registers instead of memory operands):
+    fixed `MFileGetc`/`MFileTell`. `-fp3`/`-fpi87` don't.
+  - `-zu` (SS != DS): EBP is never used as a data pointer; fixed `MFileGets` and the register order in
+    `AsyncRemoveUpdate` and store order in `AsyncAddUpdate`.
+  - `-5r` vs `-6r` identical so far; `-4r` breaks things.
+- Compiler version: `python tools/compilers.py 3rdparty/watcom11c 3rdparty/ow10 ...` compiles everything with several
+  builds. Open Watcom 1.1/1.2/1.3 change asyncfc.c by 39-88 bytes per function (ruled out); OW 1.0 gives identical
+  code to 11.0c. The runtime library is 11.0c's byte for byte, so 11.0c it is. Open Watcom 1.0 gives the same code as 11.0c for everything tested.
 - Runtime library: 11.0c `clib3r.lib` + `math387r.lib`, linked as one block at `0x532c00`-`0x53f7f0`
   (`docs/library.csv`, status `library`, not counted in progress).
 - `__FILE__` strings are `\modules5\...` / `\fr3\source\...`. Use `#line N "\modules5\x\y.c"` before an error
@@ -66,8 +74,17 @@ Worked:
   memalloc.c; a 4-byte bitfield struct passed and returned by value travels in EAX.
 - unsigned -> float goes through a 64-bit `fild` with a zero high dword; `x / 1024.0f` becomes `fmul dword [1/1024]`.
 
+- **Flags before source.** A register-order or store-order difference in otherwise identical code is often a flag:
+  run `scratch`-style sweeps (one extra flag at a time over all files, see docs/toolchain.md) before trying many
+  source variants. ~60 source variants failed on `AsyncRemoveUpdate`; `-zu` fixed it.
+- A function that's a few bytes longer/shorter shifts every later function in the file, so their scores collapse.
+  Fix the first differing function in a file first; re-check the rest after.
+- `if (!FileLoad(...)) { SafeFree(...); return 0; } return file;` (error path written first) matched; the same
+  lesson as the validator: the branch written first stays in line.
+- Struct fields compared signed (`jle`/`jg`) are ints, not pointers (Watcom compares pointers unsigned).
+- `memcpy` with a variable size is inlined (`rep movsd` + `rep movsb`) even without `-oi`; `memset` is called.
+
 Did not help (for the open cases in docs/nonmatching.md):
-- Declaration order, variable names, `register`, `-d1`, `-or`, CPU flags, NULL spelling: none changed the order in
-  which two registers are zeroed in `AsyncRemoveUpdate`.
 - Register-choice differences inside loops (memalloc.c `MemAddAlloc`) resisted every loop shape and `-o` letter so
   far. Park them early; there are thousands of functions with structure still to get right.
+- `-oh`, `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no help so far.

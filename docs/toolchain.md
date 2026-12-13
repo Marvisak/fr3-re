@@ -23,9 +23,15 @@ Evidence that this is the exact compiler:
 | register convention (`-3r`..`-6r`) | args in EAX, EDX, EBX, ECX | `clib3r` matches, `clib3s` doesn't; game code takes args in EAX/EDX |
 | `-s` | no stack-overflow checks | no `__CHK` calls in prologues |
 | `-ot` + `-o...` (`-otexan` = `-oneatx` = `-oaxt` here) | optimise for time | `-ox`/`-os` give a different block layout; `-ot` sets give the original's 144 bytes |
+| `-of` | stack frame when a function has stack locals | memalloc.c log functions |
+| `-fp5` | Pentium FPU scheduling (also changes integer code) | mfile.c `MFileGetc`, `MFileTell` |
+| `-zu` | SS != DS: EBP never used as a data pointer | mfile.c `MFileGets`, asyncfc.c register/store order |
 | x87 FPU, `math387r` | inline 387 code | `math387r.lib` matches |
 
-Not yet pinned: `-5r` vs `-6r`, `-fp5`/`-fp6`, `-zp` (structure packing), `-ei`/`-zc`/`-zl`. They need a float- and
+Not yet pinned: `-5r` vs `-6r`, `-fp5` vs `-fp6`, `-zp` (structure packing).
+
+Compiler version: Open Watcom 1.1-1.3 ruled out by `tools/compilers.py` (asyncfc.c changes by 39-88 bytes per
+function); Open Watcom 1.0 generates identical code to 11.0c for everything tested, and the linked runtime is 11.0c's. They need a float- and
 struct-heavy function. `python tools/flagsearch.py <file.c> ghidra/fr3.exe <address> ["extra flags" ...]` compiles a
 one-function file with many flag sets and ranks them against the original.
 

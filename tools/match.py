@@ -11,7 +11,7 @@ import csv, os, pathlib, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / '3rdparty' / 'watcom11c'
-FLAGS = ['-zq', '-5r', '-s', '-otexan', '-of', f'-i={ROOT / "src" / "include"}']
+FLAGS = ['-zq', '-5r', '-s', '-otexan', '-of', '-fp5', '-zu', f'-i={ROOT / "src" / "include"}']
 ENV = dict(os.environ, WATCOM=str(W), INCLUDE=f'{W / "h"};{W / "h" / "nt"}',
            PATH=f'{W / "binnt"};{W / "binw"};{os.environ["PATH"]}')
 MARK = re.compile(r'^//\s*FUNCTION:\s*0x([0-9a-fA-F]+)[^\n]*\n[^(\n]*?(\w+)\s*\(', re.M)
