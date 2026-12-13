@@ -32,6 +32,22 @@ locals flattened (no block scopes), so they don't help here.
 
 Also ruled out for compress_block: 96 send_bits/put_short macro variants (1.1.x/1.2.x spellings, casts, no `len`/`val` temps), 256 combinations of small statement edits (all compile identically), the temp pointer in the send_code macro for every call site, `-d2` (changes code). **The C++ compiler is out:** 11.0c `wpp386` (cpp_binnt.zip, same flags, ANSI-fied source) drops the call to the empty `tr_static_init`, which the original keeps; zlib was compiled as C.
 
+## Stack-slot search, round 3 (huft_build and compress_block)
+
+Measured with `tools/slotscore.py` (wrong slots, code shape kept identical). huft_build starts at 23/38 wrong slots:
+the `c`/`x` arrays swapped, and `k` (+0x4e) and `a` (+0x2e) allocated last. Findings:
+- Scalar and aggregate declaration order both matter in huft_build (the old "declaration order ruled out" was a
+  byte-score artefact). compress_block's slots don't move for any of its 120 declaration orders.
+- `uInt f = 0;` (or any early first use of `f`) fixes `k`: 23 -> 14. An early dead reference to `u` fixes the arrays:
+  14 -> 4. Neither has a plausible source form found yet.
+- A hill-climb over declaration order plus `= 0` initialisers (3 seeds, 33k compiles) bottoms out at 7: arrays and `k`
+  right, `a` still allocated last in every configuration. The best orders are scrambled lists nobody would write.
+- Not it: FR2's stabs order of the locals (a c f mask x xp g h l y z i j p k w r q u), the 144 orderings of the
+  "keep compilers happy" init block, `register`/`const` on params, declaration initialisers in compress_block (those
+  change its code), flags (removing/swapping each default flag; `-ol` would enable live-range splitting, also no).
+- Compiler facts: a local's temp is created at its first reference during code generation (makeaddr.c
+  `SAllocUserTemp`, lazily), new temps are prepended; live-range splitting (splitvar.c) only runs with `-ol`.
+
 ### How Watcom orders stack slots (Open Watcom cg source, bld/cg/intel/c/x86temps.c and cg/c/temps.c)
 
 `AssignOtherLocals` sorts the temp list with `TempAllocBefore`: smaller size first, then nothing (ties keep list

@@ -22,12 +22,11 @@ tmp = src.with_name('_try_' + src.name)
 try:
     for alt in [old] + alts:
         t = text.replace(old, alt)
-        tmp.write_bytes(t.replace('\n', '\r\n').encode())
+        match.write_temp(tmp, t.replace('\n', '\r\n').encode())
         first = int(match.MARK.search(t).group(1), 16)
         code, fix = match.text_segment(match.compile_c(tmp))
         off = addr - first
         bad = sum(1 for k in range(size) if off + k not in fix and (off + k >= len(code) or code[off + k] != img[addr - 0x400000 + k]))
         print(f'{bad:4} differ | {alt[:110]!r}')
 finally:
-    tmp.unlink(missing_ok=True)
-    tmp.with_suffix('.err').unlink(missing_ok=True)
+    match.remove_temp(tmp, tmp.with_suffix('.err'))

@@ -25,7 +25,7 @@ body = match.FILE_FLAGS.sub('', text)
 try:
     for spec in sys.argv[2:]:
         for flags in expand(spec):
-            tmp.write_bytes(('// FLAGS: ' + flags + '\r\n' + body).encode())
+            match.write_temp(tmp, ('// FLAGS: ' + flags + '\r\n' + body).encode())
             try:
                 code, fix = match.text_segment(match.compile_c(tmp))
             except SystemExit:
@@ -37,6 +37,6 @@ try:
                                and (off + k >= len(code) or code[off + k] != img[a - 0x400000 + k])))
             res.append((sum(per), flags, per))
 finally:
-    tmp.unlink(missing_ok=True)
+    match.remove_temp(tmp, tmp.with_suffix('.err'))
 for r in sorted(res)[:10]:
     print(f'{r[0]:5}  {r[1]:50} {r[2]}')

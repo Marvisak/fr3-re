@@ -151,6 +151,25 @@ def flags_for(src):
     return [FLAGS[0], *m.group(1).split(), FLAGS[-1]] if m else list(FLAGS)
 
 
+def write_temp(path, data):
+    """Write a scratch source; retry while something (a virus scanner) briefly holds the file just written."""
+    import time
+    for _ in range(100):
+        try:
+            return path.write_bytes(data)
+        except PermissionError:
+            time.sleep(0.1)
+    path.write_bytes(data)
+
+
+def remove_temp(*paths):
+    for p in paths:
+        try:
+            p.unlink(missing_ok=True)
+        except PermissionError:
+            pass
+
+
 def compile_c(src):
     if b'\n' in src.read_bytes().replace(b'\r\n', b''):
         sys.exit(f'{src}: needs CRLF line endings (Watcom 11.0c miscounts #line on LF files); see .gitattributes')

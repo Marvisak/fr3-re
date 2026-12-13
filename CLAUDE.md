@@ -138,6 +138,7 @@ Worked:
 - `a = b = const;` stores b then reloads it for a; the original's two constant stores are two statements.
 - **Stack slots:** same-size temps are laid out in cg creation order (first = nearest EBP), not by declaration
   order or name; see docs/nonmatching.md (compress_block) for the rule. Block-scoped temps change it.
+- `tools/slotscore.py` scores variants by wrong stack slots (byte scores mislead when only slots differ).
 - `match.py` places a data segment only data points at (a string behind `static char *p = "..."`) via that pointer.
 
 Did not help (for the open cases in docs/nonmatching.md):
