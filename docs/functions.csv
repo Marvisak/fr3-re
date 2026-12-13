@@ -105,7 +105,7 @@ address,size,name,status,score
 0x00407370,54,inflate_blocks_free,matching,100.00
 0x004073b0,60,inflate_set_dictionary,matching,100.00
 0x004073f0,12,inflate_blocks_sync_point,matching,100.00
-0x00407400,1264,huft_build,nonmatching,93.40
+0x00407400,1264,huft_build,nonmatching,93.63
 0x004078f0,157,inflate_trees_bits,matching,100.00
 0x00407990,371,inflate_trees_dynamic,matching,100.00
 0x00407b10,38,inflate_trees_fixed,matching,100.00
@@ -126,7 +126,7 @@ address,size,name,status,score
 0x00408e40,71,begin_file_loading,matching,100.00
 0x00408e90,21,abort_file_loading,matching,100.00
 0x00408eb0,6,asynchronous_file_system_idle,matching,100.00
-0x00408ec0,581,WinMain,nonmatching,78.38
+0x00408ec0,581,WinMain,matching,100.00
 0x00409110,89,set_current_directory_to_executable,matching,100.00
 0x00409170,110,window_procedure,matching,100.00
 0x004091e0,41,show_error_message,matching,100.00

@@ -11,6 +11,16 @@ parameters shift too. Ruled out: local declaration order (swaps and reversals of
 `-o` letter, `-of`/`-zu` on/off, zlib 1.1.4's inftrees.c. FR2's debug info shows stock 1.1.3 declarations and
 struct layouts. Open Watcom 1.1-1.3 change it (worse); 11.0c and OW 1.0 agree.
 
+## `huft_build` under `-zw` (current state)
+
+`-zw` fixed the array/scalar slots (1170 -> 28 bytes). `z = (int)z > l ? l : z;` fixed the one code difference:
+the original compares signed (`jle`), so Razorworks dropped the `(uInt)l` cast (or made `z` an int: same code).
+Left: the spill slot of register parameter `d` (ECX). Original: `d` nearest EBP of its group (ebp'+0x26), `b`/`n`
+farthest; ours puts `d` farthest (+0xe), everything else 4 bytes up. Parameter temps are created at declaration
+in parameter order (cg bldcall.c `DoParmDecl` -> `SAllocUserTemp`), so this is the ShellSort perturbation, not
+first use. Ruled out: K&R declaration order (d first/last), ANSI header, `d` types (`uInt *`, no const,
+`register`), `*(d + ...)` spelling.
+
 ## `compress_block` (0x4053c0, zlib trees.c): stack slots
 
 Instructions identical; two pairs of 4-byte stack slots swapped: `lx`/`dtree` (original lx at ebp-0x1c, dtree at
@@ -85,7 +95,10 @@ Only the second `safe_strcat` address differs: the original builds `i*0xa00 + &s
 `offset` into EBX (`mov ebx,[offset]; add ebx,eax`). Ours loads the table base into EBX first and adds `offset`
 from a new register; the function comes out 2 bytes longer. Ruled out (all give identical code): `offset +` on
 either side, `(char *)&startup_messages[i] + offset`, `&startup_messages[i][0][offset]`, explicit
-`i * sizeof(startup_messages[0])`, `unsigned offset`, a block-local `char *msg`, a separate index `j`.
+`i * sizeof(startup_messages[0])`, `unsigned offset`, a block-local `char *msg`, a separate index `j`,
+`i[startup_messages]`, integer casts `(char *)(offset + (unsigned)startup_messages[i])` in every grouping, a
+struct-typed table (`startup_messages[i].language[0]`), `if (separate)` duplicated into both branches. Closest:
+`(char *)startup_messages + (i * sizeof(startup_messages[0]) + offset)` (offset loaded first, base added last).
 What did help on the way: case order 3, 2, 4, 5; `case 0: case 1: offset = 0; break; default: offset = 0;`;
 `int i` bounded by `sizeof(startup_messages) / sizeof(startup_messages[0])` (unsigned compare, keeps `i` in ESI).
 

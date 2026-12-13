@@ -202,8 +202,8 @@ int PASCAL WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR cmdline, int sh
         return 0;
     }
     application_instance = instance;
-    num_message_handlers = 0;
     num_user_message_handlers = 0;
+    num_message_handlers = 0;
     num_activate_callbacks = 0;
     num_activateapp_callbacks = 0;
     add_message_handler(WM_USER, handle_user_message);
