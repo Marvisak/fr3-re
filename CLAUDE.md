@@ -171,5 +171,13 @@ Worked:
   its asm uses was written with a pragma-aux inline (`parm [8087] [edi]` loads a float onto the FPU stack and a
   pointer into EDI before the code bytes; see u40a070.c).
 
+- **A load the compiler won't move above stores means `volatile`.** set_error_location stores two globals before
+  `fild [system_ticks]` only with `extern volatile int system_ticks;` (a timer counter); otherwise the stores sink.
+- **Function-scope `static` arrays go after all file-scope BSS** (as `L$n`), in definition order.
+- **CONST alignment shows object boundaries:** a `double` constant is 8-aligned within its object's CONST, so
+  strings that make it misaligned belong to the previous object (the FPU file's "disabled"/"enabled").
+- Data only the runtime references (`_8087cw`, read by `__init_8087`) is placed through docs/library_extra.csv,
+  the hand-kept addition to the generated library.csv (also holds `sprintf_`, which libsyms.py misses).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

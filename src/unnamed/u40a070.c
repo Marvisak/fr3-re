@@ -6,6 +6,9 @@
 void fpu_store_int(double value, int *result);
 #pragma aux fpu_store_int = "fistp dword ptr [edi]" parm [8087] [edi] modify exact [8087];
 
+unsigned short _8087cw = 0x1e7f;      /* read by the runtime at start-up: chop, 53-bit precision */
+char *enabled_names[2] = { "disabled", "enabled" };
+
 // FUNCTION: 0x40a070
 void __stdcall float_to_int(float value, int *result)
 {

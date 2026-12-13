@@ -262,6 +262,9 @@ def check_relocs(src, code, relocs, publics, first, img, base, syms):
             seg_base[seg] = syms.addr[name] - off
     for name, (seg, off) in publics.items():  # our own symbols, now that segment bases are known
         if seg in seg_base and not name.startswith('L$'):
+            api = STDCALL.fullmatch(name)
+            if api and seg == '_TEXT':  # our own __stdcall function: the marker names it X_, not _X@N
+                name = api.group(1) + '_'
             e = syms.claim(name, seg_base[seg] + off, rel, 'code' if seg == '_TEXT' else 'data')
             if e:
                 errors.setdefault(-1, e)
@@ -328,8 +331,9 @@ def main():
     files = [pathlib.Path(a).resolve() for a in args] or all_files
 
     syms = Symbols()
-    for r in csv.DictReader(open(ROOT / 'docs' / 'library.csv')):
-        syms.known(r['name'], int(r['address'], 16), 'library.csv', alias_ok=True)
+    for lib in ('library.csv', 'library_extra.csv'):  # extra: hand-found runtime symbols libsyms.py misses
+        for r in csv.DictReader(open(ROOT / 'docs' / lib)):
+            syms.known(r['name'], int(r['address'], 16), lib, alias_ok=True)
     marks_by_file = {}
     for src in all_files:  # every marker everywhere, so a call into another file is checked against its marker
         marks = MARK.findall(src.read_text(errors='replace'))
