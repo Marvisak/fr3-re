@@ -30,6 +30,8 @@ move slots without changing code: greedy search over them gets from 127 to 89 di
 plateaus. Not plausible source anyway; recorded only as proof that first-use order decides. FR2's stabs list the
 locals flattened (no block scopes), so they don't help here.
 
+Also ruled out for compress_block: 96 send_bits/put_short macro variants (1.1.x/1.2.x spellings, casts, no `len`/`val` temps), 256 combinations of small statement edits (all compile identically), the temp pointer in the send_code macro for every call site, `-d2` (changes code). **The C++ compiler is out:** 11.0c `wpp386` (cpp_binnt.zip, same flags, ANSI-fied source) drops the call to the empty `tr_static_init`, which the original keeps; zlib was compiled as C.
+
 ### How Watcom orders stack slots (Open Watcom cg source, bld/cg/intel/c/x86temps.c and cg/c/temps.c)
 
 `AssignOtherLocals` sorts the temp list with `TempAllocBefore`: smaller size first, then nothing (ties keep list
