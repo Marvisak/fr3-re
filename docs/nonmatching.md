@@ -88,6 +88,23 @@ the expression written twice instead of `ms`, a named `__int64 difference` (comp
 (what fixed update_frame_time), `abs` operand spellings (`(int)elapsed`, `(long)`, swapped), and fallback spellings
 (`(double)` casts, `(__int64)` on the product, `-=` on a copied count, factors reordered).
 
+## fontsys.c (object 40, 0x40de90, src/modules5/graphics/fontsys.c.wip)
+
+Parked as `.wip` so match.py skips it: 14/28 match, but `draw_word_wrapped_text` (0x40e180) comes out 29 bytes
+short, so every later function is misaligned and its relocations record bogus addresses for shared externs
+(`main_screen`, `get_screen_width/height`), which broke transit.c in the full run. Rename back to `.c` once
+0x40e180 has the right length. Known so far:
+- The 12 functions before it, and the 8 draw_text functions after the string code, matched (all 8 draw functions
+  have identical bytes once aligned). BSS order needed `extern` declarations of `current_font_colour` and
+  `current_font_shadow_colour` right after the `rgb_colour` typedef (earlier symbol-handle block).
+- `get_font_character`: `while (ptr) { if (match) return ptr; ptr = ptr->succ; } if (ptr) return ptr;` then the
+  tail call matched. `get_kerning_offset`: early `return 0` for no character / no pairs.
+- 0x40e180: the original keeps `x2 - x1` in one slot ([ebp-0x28]) from the first call through phase 2's first
+  call, zeroes `line_count` after the first call, recomputes `x1 + (x2 - x1) * 0.5` every iteration into its own
+  slot, and returns `y1` from an inline block right after the wcslen test. Tried: nested ifs + do-while (closest,
+  83 differing lines), a `width` variable in each place, a single `while` over `next_string` (116).
+- 0x40e2c0-0x40e470 not compared yet (misaligned behind 0x40e180).
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |

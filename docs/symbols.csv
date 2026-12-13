@@ -305,6 +305,21 @@ address,name,kind,first seen
 0x0040db10,GetFileVersion_,code,src\unnamed\getdxver.c
 0x0040dbe0,MakeInt64_,code,src\unnamed\getdxver.c
 0x0040dc20,CompareLargeInts_,code,src\unnamed\getdxver.c
+0x0040dc60,set_transition_state_,code,src\unnamed\transit.c
+0x0040dc80,get_transition_state_,code,src\unnamed\transit.c
+0x0040dc90,set_transition_duration_,code,src\unnamed\transit.c
+0x0040dcb0,get_transition_rate_,code,src\unnamed\transit.c
+0x0040dcc0,get_transition_progress_,code,src\unnamed\transit.c
+0x0040dcd0,reset_transition_,code,src\unnamed\transit.c
+0x0040dcf0,set_transition_rectangle_,code,src\unnamed\transit.c
+0x0040dd20,get_transition_rectangle_,code,src\unnamed\transit.c
+0x0040dd60,get_transition_screen_rectangle_,code,src\unnamed\transit.c
+0x0040de10,set_transition_value_,code,src\unnamed\transit.c
+0x0040de20,get_transition_value_,code,src\unnamed\transit.c
+0x0040de30,set_transition_speed_,code,src\unnamed\transit.c
+0x0040de40,update_transition_,code,src\unnamed\transit.c
+0x00417fe0,get_screen_width_,code,src\unnamed\transit.c
+0x00418000,get_screen_height_,code,src\unnamed\transit.c
 0x0042fe10,get_movie_streaming_in_progress_,code,src\modules5\system\pc\asyncf.c
 0x004912c0,game_main_,code,src\unnamed\winmain.c
 0x00533040,fprintf_,code,src\unnamed\memstat.c
@@ -399,6 +414,10 @@ address,name,kind,first seen
 0x005879f4,_dx_errors,data,src\unnamed\dxerror.c
 0x0058c784,_number_of_dx_errors,data,src\unnamed\dxerror.c
 0x0058c788,_dx_unknown_error,data,src\unnamed\dxerror.c
+0x0058c798,_transition_value,data,src\unnamed\transit.c
+0x0058c79c,_transition_rate,data,src\unnamed\transit.c
+0x0058c7a0,_transition_speed,data,src\unnamed\transit.c
+0x0058cf64,_main_screen,data,src\unnamed\transit.c
 0x00595ca4,_IID_IDxDiagProvider,data,src\unnamed\getdxver.c
 0x00595cb4,_CLSID_DxDiagProvider,data,src\unnamed\getdxver.c
 0x0059c010,_asynchronous_file_updates,data,src\modules5\system\asyncfc.c
@@ -453,3 +472,4 @@ address,name,kind,first seen
 0x005b12c0,_current_language,data,src\unnamed\language.c
 0x005b12d0,_memory_card_pathname,data,src\modules5\system\pc\memcard.c
 0x005b1350,_startup_memory_in_use,data,src\unnamed\memstat.c
+0x005b1460,_transition,data,src\unnamed\transit.c
