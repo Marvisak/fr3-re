@@ -135,6 +135,9 @@ int play_cd_track_function(LPARAM arg)
     MCI_STATUS_PARMS status;
     MCI_PLAY_PARMS play;
     int track;
+    int minutes;
+    int seconds;
+    int frames;
 
     track = *(int *)arg;
     if (!cd_open)
@@ -143,9 +146,11 @@ int play_cd_track_function(LPARAM arg)
     status.dwTrack = track;
     if (mciSendCommandA(cd_device, MCI_STATUS, MCI_STATUS_ITEM | MCI_TRACK, (DWORD)&status))
         return 1;
+    minutes = MCI_MSF_MINUTE(status.dwReturn);
+    seconds = ((WORD)status.dwReturn >> 8) & 0xff;
+    frames = MCI_MSF_FRAME(status.dwReturn);
     play.dwFrom = MCI_MAKE_TMSF(track, 0, 0, 0);
-    play.dwTo = MCI_MAKE_TMSF(track, MCI_MSF_MINUTE(status.dwReturn), MCI_MSF_SECOND(status.dwReturn),
-                              MCI_MSF_FRAME(status.dwReturn));
+    play.dwTo = MCI_MAKE_TMSF(track, minutes, seconds, frames);
     play.dwCallback = (DWORD)main_window;
     if (mciSendCommandA(cd_device, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, (DWORD)&play) == 0) {
         cd_playing = 1;
