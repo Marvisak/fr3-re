@@ -34,7 +34,11 @@ WATCALL = '''  <default_proto>
 
 win = (LANG / 'x86win.cspec').read_text()
 m = re.search(r'  <default_proto>\s*(<prototype name="__stdcall".*?</prototype>)\s*</default_proto>\n', win, re.S)
-(LANG / 'x86watcom.cspec').write_text(win[:m.start()] + WATCALL + '  ' + m.group(1) + '\n' + win[m.end():])
+spec = win[:m.start()] + WATCALL + '  ' + m.group(1) + '\n' + win[m.end():]
+# The Windows spec tells the analyser to try fastcall/thiscall/stdcall on every function; Watcom code is __watcall.
+spec = re.sub(r'\s*<resolveprototype.*?</resolveprototype>', '', spec, flags=re.S)
+spec = re.sub(r'\s*<eval_current_prototype[^>]*/>', '', spec)
+(LANG / 'x86watcom.cspec').write_text(spec)
 
 ldefs = (LANG / 'x86.ldefs').read_text()
 if 'x86watcom.cspec' not in ldefs:

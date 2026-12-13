@@ -12,3 +12,4 @@ tools/.venv*/
 ghidra/
 3rdparty/
 scratch/
+*.err

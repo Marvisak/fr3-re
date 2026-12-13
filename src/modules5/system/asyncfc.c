@@ -52,9 +52,9 @@ void AsyncAddUpdate(AsyncUpdateFn fn, void *data)
     asyncUpdates[i].fn = fn;
 }
 
-// FUNCTION: 0x4010c0
 /* 125/127: the original zeroes the index (eax) before the counter (edx); no source order or flag tried
    changes that. */
+// FUNCTION: 0x4010c0
 void AsyncRemoveUpdate(AsyncUpdateFn fn)
 {
     int i;

@@ -14,7 +14,7 @@ W = ROOT / '3rdparty' / 'watcom11c'
 FLAGS = ['-zq', '-5r', '-s', '-otexan', f'-i={ROOT / "src" / "include"}']
 ENV = dict(os.environ, WATCOM=str(W), INCLUDE=f'{W / "h"};{W / "h" / "nt"}',
            PATH=f'{W / "binnt"};{W / "binw"};{os.environ["PATH"]}')
-MARK = re.compile(r'^//\s*FUNCTION:\s*0x([0-9a-fA-F]+)', re.M)
+MARK = re.compile(r'^//\s*FUNCTION:\s*0x([0-9a-fA-F]+)[^\n]*\n[^(\n]*?(\w+)\s*\(', re.M)
 
 
 def index(b, i):
@@ -96,7 +96,9 @@ def main():
     files = [pathlib.Path(a).resolve() for a in args] or sorted((ROOT / 'src').rglob('*.c'))
     total = good = 0
     for src in files:
-        addrs = [int(a, 16) for a in MARK.findall(src.read_text(errors='replace'))]
+        marks = MARK.findall(src.read_text(errors='replace'))
+        addrs = [int(a, 16) for a, _ in marks]
+        fname = {int(a, 16): n for a, n in marks}
         if not addrs:
             continue
         code, fix = text_segment(compile_c(src))
@@ -112,6 +114,7 @@ def main():
             same = sum(1 for k in range(size) if off + k in fix or (k < len(mine) and mine[k] == orig[k]))
             ok = same == size and len(mine) == size
             row['status'] = 'matching' if ok else 'nonmatching'
+            row['name'] = fname[a]
             total += 1
             good += ok
             if verbose or not ok:

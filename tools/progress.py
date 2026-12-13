@@ -1,10 +1,13 @@
 """Print decompilation progress from docs/functions.csv and write the README card docs/progress/fr3.svg.
-status: todo (no source), matching (compiles to the original bytes), nonmatching (source exists, bytes differ).
+status: todo (no source), matching (compiles to the original bytes), nonmatching (source exists, bytes differ),
+library (Watcom runtime, located by tools/libsyms.py; not counted, like mafia-re leaves out the C runtime).
 Bar = matching bytes / all bytes. Implemented = functions with source. Accuracy = matching share of implemented bytes."""
 import collections, csv, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-rows = list(csv.DictReader(open(ROOT / 'docs' / 'functions.csv')))
+allrows = list(csv.DictReader(open(ROOT / 'docs' / 'functions.csv')))
+rows = [r for r in allrows if r['status'] != 'library']
+print(f"library      {len(allrows) - len(rows):5} functions  (Watcom runtime, not counted)")
 size = collections.Counter()
 count = collections.Counter(r['status'] for r in rows)
 for r in rows:
