@@ -40,8 +40,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 29 | `40b6b0-40b7d1` | 6 | 6 | \modules5\system\pc\safemem.c | modules5/system/pc/safemem.c |
 | 30 | `40b7e0-40c1b5` | 22 | 22 | \modules5\system\pc\files.c | modules5/system/pc/files.c |
 | 31 | `40c1c0-40c1d6` | 2 | 2 | ? | unnamed/language.c |
-| 32 | `40c1e0-40c753` | 27 |  | ? |  |
-| 33 | `40c760-40c788` | 1 |  | ? |  |
+| 32 | `40c1e0-40c753` | 27 | 27 | ? | modules5/system/pc/memcard.c |
+| 33 | `40c760-40c788` | 1 | 1 | ? | unnamed/memequal.c |
 | 34 | `40c790-40c921` | 9 |  | ? |  |
 | 35 | `40c930-40ca4b` | 6 |  | ? |  |
 | 36 | `40ca50-40ca93` | 1 |  | ? |  |

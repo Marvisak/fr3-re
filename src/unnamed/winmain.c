@@ -37,7 +37,7 @@ extern void set_fpu_control_word(void);
 extern void initialise_floating_point(void);
 extern int initialise_system_ticks(void);
 extern int initialise_file_system(void);
-extern void initialise_timers(void);
+extern void initialise_memory_card(void);
 extern void game_main(int argc, char **argv);
 extern int current_language;
 
@@ -223,7 +223,7 @@ int PASCAL WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR cmdline, int sh
     initialise_system_ticks();
     initialise_zlib_memory_pool();
     initialise_file_system();
-    initialise_timers();
+    initialise_memory_card();
     game_command_line = cmdline;
     game_thread_handle = CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)game_thread, NULL, 0, &game_thread_id);
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
