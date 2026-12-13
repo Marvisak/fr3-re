@@ -132,6 +132,16 @@ Worked:
   keeps definition order inside each section, and objects' sections follow link order. Initialisers must have the
   original's values (`tempPool` starts as 0xfffcffff, an "invalid handle").
 - Watcom symbol names: functions `Name_` (trailing underscore), data `_name` (leading underscore).
+- **Static (file-local) data is NOT laid out in definition order** but in an order that depends on the names (some
+  hash order): renaming changes it, reordering doesn't. Public globals do keep definition order. For a static
+  whose name is ours, pick a name that gives the original's layout (asyncf.c `queued_files_activity`).
+- **A run of independent stores comes out with the first-written store last** (`a = 0; b = 0; c = 0;` emits b, c, a).
+  When stores are rotated, move the original's first store to the front of the source; for two stores, swap them.
+- **FR2 signatures matter for registers:** `cancel_asynchronous_file_load(void *void_file)` with
+  `async_file *file = void_file;` matched where `(async_file *file)` didn't. Use FR2's parameter types.
+- **Block-scoped locals and equivalent spellings change register choice:** `if (head) { async_file *file = head; ...}`
+  matched where a function-level `file` didn't; `tail = file->pred;` (equal to `tail->pred` there) fixed the last
+  register. When one register differs, try equivalent expressions for nearby statements.
 
 - **zlib macros can be functions.** deflate.c's `FLUSH_BLOCK_ONLY` is a real function `flush_block_only` (0x402fd0):
   a function "missing" in the middle of a file, with every later marker off by one, means a macro became a function.
