@@ -118,7 +118,23 @@ typedef LONG (WINAPI *LPTOP_LEVEL_EXCEPTION_FILTER)(EXCEPTION_POINTERS *);
 #define FALSE 0
 #define TRUE 1
 
+#define MAX_PATH 260
+#define INVALID_HANDLE_VALUE ((HANDLE)-1)
+#define FILE_ATTRIBUTE_READONLY  0x01
+#define FILE_ATTRIBUTE_HIDDEN    0x02
+#define FILE_ATTRIBUTE_SYSTEM    0x04
+#define FILE_ATTRIBUTE_DIRECTORY 0x10
+typedef struct { DWORD dwLowDateTime; DWORD dwHighDateTime; } FILETIME;
+typedef struct {
+    DWORD dwFileAttributes; FILETIME ftCreationTime; FILETIME ftLastAccessTime; FILETIME ftLastWriteTime;
+    DWORD nFileSizeHigh; DWORD nFileSizeLow; DWORD dwReserved0; DWORD dwReserved1;
+    char cFileName[MAX_PATH]; char cAlternateFileName[14];
+} WIN32_FIND_DATAA;
+
 /* kernel32 */
+HANDLE WINAPI FindFirstFileA(LPCSTR lpFileName, WIN32_FIND_DATAA *lpFindFileData);
+BOOL WINAPI FindNextFileA(HANDLE hFindFile, WIN32_FIND_DATAA *lpFindFileData);
+BOOL WINAPI FindClose(HANDLE hFindFile);
 HANDLE WINAPI OpenMutexA(DWORD dwDesiredAccess, BOOL bInheritHandle, LPCSTR lpName);
 HANDLE WINAPI CreateMutexA(void *lpMutexAttributes, BOOL bInitialOwner, LPCSTR lpName);
 DWORD WINAPI GetCurrentThreadId(void);
