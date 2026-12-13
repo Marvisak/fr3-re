@@ -209,7 +209,7 @@ address,size,name,status,score
 0x0040ada0,6,get_cd_playing,matching,100.00
 0x0040adb0,209,cd_notify_handler,matching,100.00
 0x0040ae90,281,check_cd_audio_length,matching,100.00
-0x0040afb0,90,FUN_0040afb0,todo,
+0x0040afb0,90,get_timer_elapsed_count,matching,100.00
 0x0040b010,109,FUN_0040b010,todo,
 0x0040b080,40,FUN_0040b080,todo,
 0x0040b0b0,254,FUN_0040b0b0,todo,

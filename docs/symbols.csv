@@ -209,6 +209,7 @@ address,name,kind,first seen
 0x0040ada0,get_cd_playing_,code,src\unnamed\cdaudio.c
 0x0040adb0,cd_notify_handler_,code,src\unnamed\cdaudio.c
 0x0040ae90,check_cd_audio_length_,code,src\unnamed\cdaudio.c
+0x0040afb0,get_timer_elapsed_count_,code,src\unnamed\timer.c
 0x0040b3f0,initialise_file_system_,code,src\unnamed\winmain.c
 0x0040b6e0,safe_malloc_aligned_memory_,code,src\modules5\system\mfile.c
 0x0040b7a0,safe_free_,code,src\modules5\system\mfile.c
@@ -303,6 +304,8 @@ address,name,kind,first seen
 0x005879ac,_cd_drive_index,data,src\unnamed\cdaudio.c
 0x005879b0,_cd_open,data,src\unnamed\cdaudio.c
 0x005879b4,_cd_device,data,src\unnamed\cdaudio.c
+0x005879b8,_timer_start_count,data,src\unnamed\timer.c
+0x005879c0,_timer_end_count,data,src\unnamed\timer.c
 0x0059c010,_asynchronous_file_updates,data,src\modules5\system\asyncfc.c
 0x0059c090,_memory_pools,data,src\modules5\system\memalloc.c
 0x005a0890,_memory_pools_total,data,src\modules5\system\memalloc.c

@@ -34,7 +34,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 23 | `40a070-40a16f` | 11 | 11 | ? | unnamed/fpu.c |
 | 24 | `40a170-40a8eb` | 15 | 15 | ? | unnamed/debug.c |
 | 25 | `40a8f0-40afa9` | 14 | 14 | ? | unnamed/cdaudio.c |
-| 26 | `40afb0-40b00a` | 1 |  | ? |  |
+| 26 | `40afb0-40b00a` | 1 | 1 | ? | unnamed/timer.c |
 | 27 | `40b010-40b3e1` | 7 |  | ? |  |
 | 28 | `40b3f0-40b6ab` | 9 |  | ? |  |
 | 29 | `40b6b0-40b7d1` | 6 |  | \modules5\system\pc\safemem.c |  |
