@@ -98,3 +98,53 @@ out.parent.mkdir(exist_ok=True)
 bar = 352 * done / 100 and max(352 * done / 100, 8)
 out.write_text(SVG.format(done=done, bar=bar, impl=100 * impl_n / len(rows), impl_n=impl_n, n=len(rows), acc=acc, avg=avg, complete=complete, objects=len(code_objects)))
 print('wrote', out.relative_to(ROOT))
+
+# docs/progress/files.svg: every code object as a square (link order), then one bar per object with a source file.
+from xml.sax.saxutils import escape
+W, COLS, CELL = 800, 50, 14
+grid_rows = -(-len(code_objects) // COLS)
+grid_top = 60
+list_top = grid_top + grid_rows * CELL + 36
+height = list_top + 22 * len(started) + 44
+parts = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}" role="img" aria-label="fr3.exe object files: {complete} of {len(code_objects)} complete">
+<style>
+  .card {{ fill: #ffffff; stroke: #d0d7de; }}
+  .track {{ fill: #eaeef2; }}
+  .done {{ fill: #1a7f37; }}
+  .part {{ fill: #bf8700; }}
+  text {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-variant-numeric: tabular-nums; }}
+  .muted {{ fill: #59636e; }}
+  @media (prefers-color-scheme: dark) {{
+    .card {{ fill: #0d1117; stroke: #3d444d; }}
+    .track {{ fill: #262c36; }}
+    .done {{ fill: #3fb950; }}
+    .part {{ fill: #d29922; }}
+    text {{ fill: #f0f6fc; }}
+    .muted {{ fill: #9198a1; }}
+  }}
+</style>
+<rect class="card" x="4.5" y="4.5" width="{W - 9}" height="{height - 9}" rx="6"/>
+<text x="24" y="38" font-size="18" font-weight="600">Object files</text>
+<text x="{W - 24}" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete {complete}   <tspan class="part">■</tspan> in progress {len(started) - sum(1 for o in started if o[2] == o[1])}   <tspan class="track">■</tspan> not started {len(rest)}</text>''']
+for i, (num, n, ok, _, source) in enumerate(code_objects):
+    cls = 'done' if ok == n else 'part' if source or ok else 'track'
+    x, y = 24 + (i % COLS) * CELL, grid_top + (i // COLS) * CELL
+    parts.append(f'<rect class="{cls}" x="{x}" y="{y}" width="{CELL - 3}" height="{CELL - 3}" rx="2"><title>#{num} {escape(source or "no source")}: {ok} / {n}</title></rect>')
+parts.append(f'<text x="24" y="{list_top - 12}" font-size="14" font-weight="600">With source</text>')
+BAR_X, BAR_W = 400, 290
+for i, (num, n, ok, _, source) in enumerate(started):
+    y = list_top + 22 * i
+    w = BAR_W * ok / n
+    parts.append(f'<text class="muted" x="56" y="{y + 11}" font-size="13" text-anchor="end">{num}</text>')
+    parts.append(f'<text x="68" y="{y + 11}" font-size="13">{escape(source)}</text>')
+    parts.append(f'<rect class="track" x="{BAR_X}" y="{y + 2}" width="{BAR_W}" height="10" rx="5"/>')
+    if ok:
+        parts.append(f'<rect class="{"done" if ok == n else "part"}" x="{BAR_X}" y="{y + 2}" width="{max(w, 10):.1f}" height="10" rx="5"/>')
+    parts.append(f'<text x="{W - 24}" y="{y + 11}" font-size="13" text-anchor="end">{ok} / {n}</text>')
+y = list_top + 22 * len(started) + 16
+parts.append(f'<text class="muted" x="68" y="{y}" font-size="13">{len(rest)} objects without source</text>')
+parts.append(f'<text class="muted" x="{W - 24}" y="{y}" font-size="13" text-anchor="end">{sum(o[2] for o in rest)} / {sum(o[1] for o in rest):,}</text>')
+parts.append('</svg>')
+files_svg = ROOT / 'docs' / 'progress' / 'files.svg'
+files_svg.write_text('\n'.join(parts) + '\n', encoding='utf-8')
+print('wrote', files_svg.relative_to(ROOT))
