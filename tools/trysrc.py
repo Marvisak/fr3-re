@@ -13,7 +13,7 @@ def arg(a):  # `@path` reads the snippet from a file (long snippets don't fit a 
 
 
 old, alts = arg(sys.argv[3]), [arg(a) for a in sys.argv[4:]]
-text = src.read_bytes().decode().replace('\r\n', '\n')
+text = src.read_bytes().decode('latin-1').replace('\r\n', '\n')
 if old not in text:
     sys.exit('snippet not found')
 img = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe')).get_memory_mapped_image()
@@ -22,7 +22,7 @@ tmp = src.with_name('_try_' + src.name)
 try:
     for alt in [old] + alts:
         t = text.replace(old, alt)
-        match.write_temp(tmp, t.replace('\n', '\r\n').encode())
+        match.write_temp(tmp, t.replace('\n', '\r\n').encode('latin-1'))
         first = int(match.MARK.search(t).group(1), 16)
         code, fix = match.text_segment(match.compile_c(tmp))
         off = addr - first

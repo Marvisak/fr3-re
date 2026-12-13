@@ -1,15 +1,14 @@
 /* Object 6 (0x401ae0-0x401be7): size-checked string functions. On PC the sizes are ignored except when printing.
    File name unknown (the PS2 build has a wstring.c).
-   Built without -zu: its va_list is the near `char *[1]` form (with -zu Watcom's stdarg.h makes it far). */
-// FLAGS: -5r -s -otexanh -of -fp5
+   The buffers are declared in this order for the original BSS layout (symbol-table blocks, see CLAUDE.md). */
 
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
 #include <wchar.h>
 
-static char safe_sprintf_internal_buffer[0x2000];
 static wchar_t safe_swprintf_internal_buffer[0x2000];
+static char safe_sprintf_internal_buffer[0x2000];
 
 // FUNCTION: 0x401ae0
 int safe_sprintf(char *dst, int size, const char *fmt, ...)

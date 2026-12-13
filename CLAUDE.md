@@ -13,7 +13,7 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
   Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked into the code.
 - Don't edit `src/` with Git Bash `sed -i`: it silently turns CRLF into LF. Use Python (bytes) or the Edit tool.
 - Per-file flags: a `// FLAGS: ...` line in a source file replaces the default flags (everything between `-zq` and
-  `-i=`). Use it only with evidence; e.g. the string-helper object has no `-zu` (its `va_list` is the near form).
+  `-i=`). Use it only with evidence. No file needs one at the moment.
 - Ghidra-side scripts run with `tools/.venv-mcp/Scripts/python`; plain tools with system `python`.
 - Commit with the attribution line from the session instructions. The pre-commit hook redraws the progress card.
 
@@ -50,13 +50,15 @@ has our names.
 ## Toolchain facts (see docs/toolchain.md)
 
 - Watcom C/C++ 11.0c (`3rdparty/watcom11c`, from `tools/get_watcom.sh`). Plain C. Flags in `tools/match.py`:
-  `-5r -s -otexanh -of -fp5 -zu -ei`. How each was found:
+  `-5r -s -otexanh -of -fp5 -zw -ei`. How each was found:
   - `-s -otexan`: block layout of the first function (`-ox`/`-os` differ).
   - `-of`: memalloc.c's log functions; only functions with stack locals get `push ebp; mov ebp,esp`.
   - `-fp5` (or `-fp6`): changes *integer* code too (loads into registers instead of memory operands):
     fixed `MFileGetc`/`MFileTell`. `-fp3`/`-fpi87` don't.
-  - `-zu` (SS != DS): EBP is never used as a data pointer; fixed `MFileGets` and the register order in
-    `AsyncRemoveUpdate` and store order in `AsyncAddUpdate`.
+  - `-zw` (Windows target), **not** `-zu`: both stop the cg from freeing EBP as a cache register (`AddCacheRegs`
+    in cg i86proc.c), which fixed `MFileGets`/`AsyncRemoveUpdate`. But `-zu` also stops the encoder flipping
+    `[ebp+reg]` to `[reg+ebp]` (i86enc32.c `EA`); the exe has scale-1 `[reg+ebp]` everywhere, never `[ebp+reg]`.
+    Switching to `-zw` matched game_thread and took huft_build from 1170 to 28 differing bytes.
   - `-oh` (repeat optimisations): fixed register choices in memalloc.c loops and mfile.c's switch.
   - `-ei` (enums are int): zlib inflate.c's `mode` enum is stored as a dword; without it Watcom uses a byte.
   - `-5r` vs `-6r` identical so far; `-4r` breaks things.
@@ -99,7 +101,7 @@ Worked:
 
 - **Flags before source.** A register-order or store-order difference in otherwise identical code is often a flag:
   run `scratch`-style sweeps (one extra flag at a time over all files, see docs/toolchain.md) before trying many
-  source variants. ~60 source variants failed on `AsyncRemoveUpdate`; `-zu` fixed it.
+  source variants. ~60 source variants failed on `AsyncRemoveUpdate`; `-zu` (really `-zw`, see above) fixed it.
 - A function that's a few bytes longer/shorter shifts every later function in the file, so their scores collapse.
   Fix the first differing function in a file first; re-check the rest after.
 - `if (!FileLoad(...)) { SafeFree(...); return 0; } return file;` (error path written first) matched; the same
@@ -126,7 +128,7 @@ Worked:
 
 - **Byte-identical code can still be wrong.** Relocated bytes (addresses) aren't compared as bytes, so two stores
   in swapped order look identical until the relocation check sees `[x+0x14]` where the original has `[x+0x10]`.
-  Under `-zu`, `s.fn = ...; s.data = ...;` (natural order) gives the original's order in asyncfc.c.
+  Under `-zw`, `s.fn = ...; s.data = ...;` (natural order) gives the original's order in asyncfc.c.
 - **Globals: initialised vs not decides the section.** `int numPools = 0;` goes to `_DATA`, `int numPools;` to
   `_BSS`; the original's choice is visible from the address (`_DATA` ends at 0x59b600, `.bss` follows). Watcom
   keeps definition order inside each section, and objects' sections follow link order. Initialisers must have the
@@ -150,6 +152,16 @@ Worked:
   order or name; see docs/nonmatching.md (compress_block) for the rule. Block-scoped temps change it.
 - `tools/slotscore.py` scores variants by wrong stack slots (byte scores mislead when only slots differ).
 - `match.py` places a data segment only data points at (a string behind `static char *p = "..."`) via that pointer.
+
+- **Uninitialised globals (BSS) layout, statics and publics alike** (Watcom C front end, csym.c `GetSymList`/`FreeSym`):
+  grouped by size class (multiple-of-8 sizes first, then multiple-of-4, ...), within a class by symbol-handle blocks of
+  25 (handles count every symbol incl. headers and compiler-predeclared ones; later blocks first), within a block by
+  `hashpjw(name) % 241` ascending (12-bit fold, 2002 OW cscan.c; model in docs/nonmatching.md). Pick names and the
+  declarations' position to get the original order; `-zw` adds predeclared symbols, so block edges move with flags.
+- Win32 calls: `src/include/windows.h` is ours (Watcom's SDK headers aren't in the zips); `__stdcall` gives
+  `_Name@N`, which match.py checks against the import thunks in `docs/imports.csv` (`tools/imports.py`).
+- `switch` case blocks come out in source order; `case 0: case 1: x = 0; break; default: x = 0;` differs from a
+  merged `case 0: case 1: default:` in register choice.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

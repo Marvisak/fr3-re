@@ -17,7 +17,7 @@ import collections, csv, os, pathlib, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / '3rdparty' / 'watcom11c'
-FLAGS = ['-zq', '-5r', '-s', '-otexanh', '-of', '-fp5', '-zu', '-ei', f'-i={ROOT / "src" / "include"}']
+FLAGS = ['-zq', '-5r', '-s', '-otexanh', '-of', '-fp5', '-zw', '-ei', f'-i={ROOT / "src" / "include"}']
 ENV = dict(os.environ, WATCOM=str(W), INCLUDE=f'{W / "h"};{W / "h" / "nt"}',
            PATH=f'{W / "binnt"};{W / "binw"};{os.environ["PATH"]}')
 FILE_FLAGS = re.compile(r'^//\s*FLAGS:(.*)$', re.M)  # per-file flags, replacing FLAGS[1:-1]
@@ -209,6 +209,10 @@ class Symbols:
         return None
 
 
+STDCALL = re.compile(r'_(\w+)@\d+')
+IMPORTS = {int(r['address'], 16): r['name'] for r in csv.DictReader(open(ROOT / 'docs' / 'imports.csv'))}
+
+
 def check_relocs(src, code, relocs, publics, first, img, base, syms):
     """Verify every relocation; returns {offset: message} for the ones that point somewhere else than the original's."""
     rel = str(src.relative_to(ROOT))
@@ -242,6 +246,14 @@ def check_relocs(src, code, relocs, publics, first, img, base, syms):
             errors[item[0]] = item[1]
             continue
         off, name, implied = item
+        api = STDCALL.fullmatch(name)
+        if api and api.group(1) + '_' in syms.addr:  # our own __stdcall function (WinMain, a window procedure)
+            name, api = api.group(1) + '_', None
+        if api:  # a Win32 API: must land on the import thunk of the same name (docs/imports.csv)
+            if IMPORTS.get(implied) != api.group(1):
+                errors[off] = (f'{name} is a call to {api.group(1)}, but the original calls '
+                               f'{IMPORTS.get(implied, "something that is not an import thunk")} (0x{implied:x})')
+            continue
         e = syms.claim(name, implied, rel, 'code' if name.endswith('_') else 'data')
         if e:
             errors[off] = e

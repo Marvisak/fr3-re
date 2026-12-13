@@ -78,3 +78,20 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | `MFileInflate` | which value got spilled | `size = *src; dst = SafeAlloc(...); src++; srcSize -= 4;` |
 | `AlignedAlloc` | ebx/ecx swap, block placement | two statements for the rounding; `if (!(align > 16))` |
 | `MFileOpenAligned`, `MemIsValidPool` | branch layout | failure branch written first: `if (fail) return 0; ... return x;` |
+
+## display_message (0x409d00, src/unnamed/u408ec0.c)
+
+Only the second `safe_strcat` address differs: the original builds `i*0xa00 + &startup_messages` first, then adds
+`offset` into EBX (`mov ebx,[offset]; add ebx,eax`). Ours loads the table base into EBX first and adds `offset`
+from a new register; the function comes out 2 bytes longer. Ruled out (all give identical code): `offset +` on
+either side, `(char *)&startup_messages[i] + offset`, `&startup_messages[i][0][offset]`, explicit
+`i * sizeof(startup_messages[0])`, `unsigned offset`, a block-local `char *msg`, a separate index `j`.
+What did help on the way: case order 3, 2, 4, 5; `case 0: case 1: offset = 0; break; default: offset = 0;`;
+`int i` bounded by `sizeof(startup_messages) / sizeof(startup_messages[0])` (unsigned compare, keeps `i` in ESI).
+
+## BSS layout model (Watcom C front end)
+
+`hashpjw` from the 2002 Open Watcom cscan.c, used as `% 241` for the symbol hash; predicts every within-block order seen:
+
+    h = s[0]; if s[1]: h = (h<<4)+s[1]; loop { h &= 0xfff; next c or stop; h = ((h<<4)+c) ^ (h>>12) & 0xfff;
+                                                next c or stop; h = (h<<4)+c; h ^= h>>12 }
