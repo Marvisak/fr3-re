@@ -11,11 +11,6 @@ parameters shift too. Ruled out: local declaration order (swaps and reversals of
 `-o` letter, `-of`/`-zu` on/off, zlib 1.1.4's inftrees.c. FR2's debug info shows stock 1.1.3 declarations and
 struct layouts. Open Watcom 1.1-1.3 change it (worse); 11.0c and OW 1.0 agree.
 
-## `inflate_blocks` (0x406570, zlib infblock.c): 2 bytes
-
-Two zeroed locals are stored in swapped stack slots (`[ebp-0x24]` / `[ebp-0x14]`). Same family as `huft_build`.
-zlib 1.1.4's infblock.c is worse.
-
 ## `compress_block` (0x4053c0, zlib trees.c): stack slots
 
 Instructions identical; two pairs of 4-byte stack slots swapped: `lx`/`dtree` (original lx at ebp-0x1c, dtree at
@@ -26,6 +21,15 @@ orders of the five local declarations, renaming `lx`/`dtree`, ANSI vs K&R header
 separate variables for the two `code`/`extra` uses, the same temp pattern on the other send_code calls, `register`,
 `lx` assigned instead of initialised. Moving the temp `t` to function scope does move slots (but breaks other code).
 
+## `huft_build` (0x407400): what the slot map shows
+
+Mapping original to our offsets instruction by instruction: the two 64-byte arrays `c` and `x` are swapped (original
+`c` farthest from EBP), and two 4-byte scalars (original ebp'+0x2e and +0x4e, the latter 7 uses) are allocated last
+in ours, in the middle in the original. Dead "touch" statements at the top (`f = 0;`, `xp = 0;`, `q = 0;`, `y = 0;`)
+move slots without changing code: greedy search over them gets from 127 to 89 differing instructions, then
+plateaus. Not plausible source anyway; recorded only as proof that first-use order decides. FR2's stabs list the
+locals flattened (no block scopes), so they don't help here.
+
 ### How Watcom orders stack slots (Open Watcom cg source, bld/cg/intel/c/x86temps.c and cg/c/temps.c)
 
 `AssignOtherLocals` sorts the temp list with `TempAllocBefore`: smaller size first, then nothing (ties keep list
@@ -34,11 +38,18 @@ order, apart from what ShellSort's gapped swaps do when a smaller temp moves for
 the cg's name list (creation order), perturbed by any 1/2-byte temps (e.g. the `put_short` byte temp at ebp-4)
 being moved to the front. Front-end declaration order and names don't reach it; what creates temps in a different
 order (block-scoped variables, live-range splits, extra expression temps) does.
+Details: the front end declares autos in list order (cgen.c `CDoAutoDecl`), but declaration order demonstrably has
+no effect, so the back end creates each temp at its first use. `AllocName` prepends (newest at head). The sort is
+`ShellSort` in cg/c/cgsrtlst.c: `gap = length; adjust = 1; do { adjust = !adjust; gap = gap/2 + adjust; do { swap
+pass i = 0..length-gap-1, swap when before(a[i+gap], a[i]) } while (swap); } while (gap != 1);` then the list is
+rebuilt head = a[0], and `SetTempLocation` gives the head the slot nearest EBP. Simulating this needs the full temp
+list, compiler temps included, which we can't see; empirically, statements that add an early first use move slots.
 
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| `inflate_blocks`, `lm_init` | two stores swapped (looked like swapped stack slots) | `b = 0; k = 0;` instead of `b = k = 0;` |
 | `AsyncRemoveUpdate` | two `xor` zeroings in the wrong order (~60 source variants failed) | flag `-zu` |
 | `AsyncAddUpdate` | two stores swapped once `-zu` was on | natural order `fn` then `data` |
 | `MFileGetc`, `MFileTell` | memory operand where the original loads into a register first | flag `-fp5` |
