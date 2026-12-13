@@ -151,6 +151,9 @@ Worked:
 - `a = b = const;` stores b then reloads it for a; the original's two constant stores are two statements.
 - **Stack slots:** same-size temps are laid out in cg creation order (first = nearest EBP), not by declaration
   order or name; see docs/nonmatching.md (compress_block) for the rule. Block-scoped temps change it.
+- **Declaration order can decide slots after all:** memcard.c's date getters (four `FILETIME` locals whose
+  addresses go to API calls) matched only with one of the 24 declaration orders. Brute-force permutations with
+  slotscore.py before trying anything else when address-taken locals are in the wrong slots.
 - `tools/slotscore.py` scores variants by wrong stack slots (byte scores mislead when only slots differ).
 - `match.py` places a data segment only data points at (a string behind `static char *p = "..."`) via that pointer.
 
