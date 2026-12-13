@@ -121,7 +121,7 @@ with pyghidra.open_program('ghidra/fr3.exe', project_location='ghidra', project_
         old = {r['address']: r for r in csv.DictReader(open('docs/functions.csv'))} if os.path.exists('docs/functions.csv') else {}
         with open('docs/functions.csv', 'w', newline='') as f:
             w = csv.writer(f)
-            w.writerow(['address', 'size', 'name', 'status'])
+            w.writerow(['address', 'size', 'name', 'status', 'score'])
             for fn in fm.getFunctions(True):
                 if fn.isThunk() or fn.isExternal():
                     continue
@@ -130,7 +130,8 @@ with pyghidra.open_program('ghidra/fr3.exe', project_location='ghidra', project_
                 keep = o.get('status', 'todo') not in ('todo', 'library')
                 ea = fn.getEntryPoint().getOffset()
                 status = o['status'] if keep else ('library' if any(s <= ea < e for s, e in lib_ranges) else 'todo')
-                w.writerow([a, fn.getBody().getNumAddresses(), o['name'] if keep else fn.getName(), status])
+                w.writerow([a, fn.getBody().getNumAddresses(), o['name'] if keep else fn.getName(), status,
+                            o.get('score', '') if keep else ''])
         print(fm.getFunctionCount(), 'functions in docs/functions.csv')
     finally:
         prog.endTransaction(tx, True)

@@ -272,6 +272,16 @@ def check_data(segments, seg_base, img, base, end, publics=None, init_end=None):
     return out
 
 
+def similarity(orig, mine, addr):
+    """How close a non-matching function is, the way reccmp scores it: difflib ratio of the two instruction lists, with
+    addresses masked (relocations aren't resolved in our object). Only for the progress card's partial-credit number."""
+    import difflib
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    asm = lambda b: [re.sub(r'0x[0-9a-f]{4,}', 'A', f'{i.mnemonic} {i.op_str}') for i in md.disasm(bytes(b), addr)]
+    return 100 * difflib.SequenceMatcher(None, asm(orig), asm(mine), autojunk=False).ratio()
+
+
 def main():
     import pefile
     pe = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe'))
@@ -322,6 +332,7 @@ def main():
             bad_relocs = [m for o, m in reloc_errors.items() if off <= o < off + size]
             ok = same == size and len(mine) == size and not bad_relocs
             row['status'] = 'matching' if ok else 'nonmatching'
+            row['score'] = '100.00' if ok else f'{similarity(orig, mine, a):.2f}'
             row['name'] = fname[a]
             total += 1
             good += ok
@@ -346,7 +357,7 @@ def main():
         if r and r['status'] == 'todo' and syms.kind[name] == 'code' and syms.where[name] != 'library.csv':
             r['name'] = name.rstrip('_')
     with open(csv_path, 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=rows[0].keys())
+        w = csv.DictWriter(f, fieldnames=['address', 'size', 'name', 'status', 'score'], restval='')
         w.writeheader()
         w.writerows(rows)
     with open(ROOT / 'docs' / 'symbols.csv', 'w', newline='') as f:
