@@ -38,6 +38,7 @@ def parse_obj(obj):
     code, relocs, publics = bytearray(), [], {}
     segdata = collections.defaultdict(bytearray)
     segfix = collections.defaultdict(set)
+    datarel = []  # (segment, offset, target segment, displacement): pointers inside data
     seglen = {}
     threads = {}
     i, last = 0, None
@@ -124,11 +125,14 @@ def parse_obj(obj):
                     disp = int.from_bytes(b[j:j + size], 'little', signed=True)
                     j += size
                 segfix[last_seg[0]].update(range(last_seg[1] + pos, last_seg[1] + pos + LOC_SIZE.get(loc, 4)))
-                if last is None:
-                    continue
                 kind = method & 3
+                if last is None:
+                    if kind == 0 and self_rel is False and LOC_SIZE.get(loc, 4) == 4:
+                        datarel.append((last_seg[0], last_seg[1] + pos, segs[idx], disp))
+                    continue
                 target = ('seg', segs[idx]) if kind == 0 else ('grp', grps[idx]) if kind == 1 else ('ext', exts[idx])
                 relocs.append((last + pos, LOC_SIZE.get(loc, 4), self_rel, target, disp))
+    parse_obj.datarel = datarel
     parse_obj.segments = {name: (bytes(segdata[name]) + b'\0' * (n - len(segdata[name])), segfix[name])
                           for name, n in seglen.items()}
     return bytes(code), relocs, publics
@@ -230,6 +234,13 @@ def check_relocs(src, code, relocs, publics, first, img, base, syms):
             e = syms.claim(name, seg_base[seg] + off, rel, 'code' if seg == '_TEXT' else 'data')
             if e:
                 errors.setdefault(-1, e)
+    for _ in range(2):  # a segment only data points at (a string behind a pointer variable): place it from the pointer
+        for seg, off, target, disp in getattr(parse_obj, 'datarel', ()):
+            if seg in seg_base and target not in seg_base:
+                data = parse_obj.segments[seg][0]
+                loc = seg_base[seg] + off - base
+                seg_base[target] = (int.from_bytes(img[loc:loc + 4], 'little')
+                                    - int.from_bytes(data[off:off + 4], 'little', signed=True) - disp) & 0xffffffff
     check_relocs.seg_base = seg_base
     return errors
 

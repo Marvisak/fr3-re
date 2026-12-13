@@ -78,6 +78,7 @@ local block_state deflate_stored OF((deflate_state *s, int flush));
 local block_state deflate_fast   OF((deflate_state *s, int flush));
 local block_state deflate_slow   OF((deflate_state *s, int flush));
 local void lm_init        OF((deflate_state *s));
+local void flush_block_only OF((deflate_state *s, int eof));
 local void putShortMSB    OF((deflate_state *s, uInt b));
 local void flush_pending  OF((z_streamp strm));
 local int read_buf        OF((z_streamp strm, Bytef *buf, unsigned size));
@@ -709,7 +710,8 @@ local void lm_init (s)
     s->strstart = 0;
     s->block_start = 0L;
     s->lookahead = 0;
-    s->match_length = s->prev_length = MIN_MATCH-1;
+    s->match_length = MIN_MATCH-1;
+    s->prev_length = MIN_MATCH-1;
     s->match_available = 0;
     s->ins_h = 0;
 #ifdef ASMV
@@ -1062,20 +1064,23 @@ local void fill_window(s)
  * Flush the current block, with given end-of-file flag.
  * IN assertion: strstart is set to the end of the current match.
  */
-#define FLUSH_BLOCK_ONLY(s, eof) { \
-   _tr_flush_block(s, (s->block_start >= 0L ? \
-                   (charf *)&s->window[(unsigned)s->block_start] : \
-                   (charf *)Z_NULL), \
-		(ulg)((long)s->strstart - s->block_start), \
-		(eof)); \
-   s->block_start = s->strstart; \
-   flush_pending(s->strm); \
-   Tracev((stderr,"[FLUSH]")); \
+// FUNCTION: 0x402fd0
+local void flush_block_only(s, eof)
+    deflate_state *s;
+    int eof;
+{
+    _tr_flush_block(s, (s->block_start >= 0L ?
+                   (charf *)&s->window[(unsigned)s->block_start] :
+                   (charf *)Z_NULL),
+		(ulg)((long)s->strstart - s->block_start),
+		eof);
+    s->block_start = s->strstart;
+    flush_pending(s->strm);
 }
 
 /* Same but force premature exit if necessary. */
 #define FLUSH_BLOCK(s, eof) { \
-   FLUSH_BLOCK_ONLY(s, eof); \
+   flush_block_only(s, eof); \
    if (s->strm->avail_out == 0) return (eof) ? finish_started : need_more; \
 }
 
@@ -1088,7 +1093,7 @@ local void fill_window(s)
  * NOTE: this function should be optimized to avoid extra copying from
  * window to pending_buf.
  */
-// FUNCTION: 0x402fd0
+// FUNCTION: 0x403010
 local block_state deflate_stored(s, flush)
     deflate_state *s;
     int flush;
@@ -1338,7 +1343,7 @@ local block_state deflate_slow(s, flush)
             Tracevv((stderr,"%c", s->window[s->strstart-1]));
 	    _tr_tally_lit(s, s->window[s->strstart-1], bflush);
 	    if (bflush) {
-                FLUSH_BLOCK_ONLY(s, 0);
+                flush_block_only(s, 0);
             }
             s->strstart++;
             s->lookahead--;

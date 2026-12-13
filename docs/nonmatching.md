@@ -16,6 +16,25 @@ struct layouts. Open Watcom 1.1-1.3 change it (worse); 11.0c and OW 1.0 agree.
 Two zeroed locals are stored in swapped stack slots (`[ebp-0x24]` / `[ebp-0x14]`). Same family as `huft_build`.
 zlib 1.1.4's infblock.c is worse.
 
+## `compress_block` (0x4053c0, zlib trees.c): stack slots
+
+Instructions identical; two pairs of 4-byte stack slots swapped: `lx`/`dtree` (original lx at ebp-0x1c, dtree at
+-0x18) and the two live ranges of `code` (length code -0x10, distance code -0xc in the original). Getting there:
+the literal `send_code(s, lc, ltree)` must be `{ ct_data *t = &ltree[lc]; send_bits(s, t->Code, t->Len); }`, which
+stops our compiler tail-merging two identical send_bits blocks (0x60 bytes). Ruled out for the slots: all 120
+orders of the five local declarations, renaming `lx`/`dtree`, ANSI vs K&R header, parameter declaration order,
+separate variables for the two `code`/`extra` uses, the same temp pattern on the other send_code calls, `register`,
+`lx` assigned instead of initialised. Moving the temp `t` to function scope does move slots (but breaks other code).
+
+### How Watcom orders stack slots (Open Watcom cg source, bld/cg/intel/c/x86temps.c and cg/c/temps.c)
+
+`AssignOtherLocals` sorts the temp list with `TempAllocBefore`: smaller size first, then nothing (ties keep list
+order, apart from what ShellSort's gapped swaps do when a smaller temp moves forward). `SetTempLocation` hands out
+`-(running total)`, so the first temp allocated is nearest EBP. So among same-size temps the order is the order of
+the cg's name list (creation order), perturbed by any 1/2-byte temps (e.g. the `put_short` byte temp at ebp-4)
+being moved to the front. Front-end declaration order and names don't reach it; what creates temps in a different
+order (block-scoped variables, live-range splits, extra expression temps) does.
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |

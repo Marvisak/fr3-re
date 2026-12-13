@@ -118,7 +118,7 @@ Worked:
 - zlib map: objects 7-18 are adler32, compress (only compress2), crc32, uncompr, deflate, trees, zutil, inflate,
   infblock, inftrees, infcodes, infutil, inffast (src/zlib/). `zutil.h` routes ZALLOC/ZFREE to
   `safe_malloc_aligned_memory`/`safe_free` on `zlib_memory_pool`; `zlib.h` has Razorworks' 44-byte z_stream;
-  allocator-default code and `zfree` checks are removed. Still to do: deflate.c, trees.c.
+  allocator-default code and `zfree` checks are removed. deflate.c and trees.c done (compress_block: slots only).
 - `tools/addmarkers.py <file> name=0xaddr ...` inserts markers; `tools/flagsweep.py <file> "<flags with {a|b}>"`
   scores a file under many flag sets; `tools/trysrc.py` accepts `@file` snippets for long functions.
 - `?:` and `if`/`else` compile differently in Watcom: a ternary assignment can go through a stack temporary.
@@ -132,6 +132,13 @@ Worked:
   keeps definition order inside each section, and objects' sections follow link order. Initialisers must have the
   original's values (`tempPool` starts as 0xfffcffff, an "invalid handle").
 - Watcom symbol names: functions `Name_` (trailing underscore), data `_name` (leading underscore).
+
+- **zlib macros can be functions.** deflate.c's `FLUSH_BLOCK_ONLY` is a real function `flush_block_only` (0x402fd0):
+  a function "missing" in the middle of a file, with every later marker off by one, means a macro became a function.
+- `a = b = const;` stores b then reloads it for a; the original's two constant stores are two statements.
+- **Stack slots:** same-size temps are laid out in cg creation order (first = nearest EBP), not by declaration
+  order or name; see docs/nonmatching.md (compress_block) for the rule. Block-scoped temps change it.
+- `match.py` places a data segment only data points at (a string behind `static char *p = "..."`) via that pointer.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
