@@ -26,9 +26,10 @@ extern void StrCopyN(char *dst, int size, const char *src);
 extern void LogReset(const char *path);
 extern void LogPrintf(const char *file, const char *fmt, ...);
 
-MemPoolHandle tempPool;
-int numPools;
-int poolsEnabled;
+/* Initialised, so in _DATA (0x582ab4-0x582abc); pools and memTotal are in _BSS (0x59c090, 0x5a0890). */
+MemPoolHandle tempPool = { 0xf, 0xfff, 0, 0, 0xfff, 3 }; /* 0xfffcffff: no pool yet */
+int numPools = 0;
+int poolsEnabled = 0;
 static MemPool pools[MAX_POOLS];
 unsigned int memTotal;
 

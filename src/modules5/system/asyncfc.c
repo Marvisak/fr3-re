@@ -23,8 +23,8 @@ void AsyncInitUpdates(void)
     int i;
 
     for (i = 0; i < MAX_ASYNC_UPDATES; i++) {
-        asyncUpdates[i].data = NULL;
         asyncUpdates[i].fn = NULL;
+        asyncUpdates[i].data = NULL;
     }
 }
 
@@ -60,8 +60,8 @@ void AsyncRemoveUpdate(AsyncUpdateFn fn)
 
     for (i = 0, removed = 0; i < MAX_ASYNC_UPDATES; i++) {
         if (asyncUpdates[i].fn == fn) {
-            asyncUpdates[i].data = NULL;
             asyncUpdates[i].fn = NULL;
+            asyncUpdates[i].data = NULL;
             removed++;
         }
     }

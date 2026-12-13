@@ -89,12 +89,13 @@ def main():
             continue
         found_mods += 1
         for sym, off in pubs.items():
-            out.setdefault(a + off, (sym, label, f'0x{a:08x}', f'0x{a + n:08x}'))
+            out.setdefault(a + off, {})[sym] = (label, f'0x{a:08x}', f'0x{a + n:08x}')
     with open(ROOT / 'docs' / 'library.csv', 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['address', 'name', 'module', 'module_start', 'module_end'])
         for a in sorted(out):
-            w.writerow([f'0x{a:08x}', *out[a]])
+            for sym, rest in out[a].items():  # every public at this address: aliases such as malloc_/_nmalloc_
+                w.writerow([f'0x{a:08x}', sym, *rest])
     print(found_mods, 'modules located,', len(out), 'library symbols -> docs/library.csv')
 
 

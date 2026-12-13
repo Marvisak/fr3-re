@@ -14,7 +14,9 @@ See [docs/versions.md](docs/versions.md) for every known build, their difference
 | --- | --- | --- | --- |
 | `fr3.exe` | 4875 (~953 KB, incl. Watcom CRT) | 1 | Toolchain confirmed: Watcom 11.0c, register convention, `-s -ot`. First function matches. |
 
-`docs/functions.csv` lists every function Ghidra found with a `status` column (`todo` / `matching` / `nonmatching`).
+`docs/functions.csv` lists every function with a `status` column (`todo` / `matching` / `nonmatching` / `library`).
+Matching means identical code bytes, every relocation (call, global, string) pointing at the original's target, and
+the file's initialised data identical; `docs/symbols.csv` holds every symbol address learned so far.
 `python tools/progress.py` prints the totals and redraws the card; a pre-commit hook (`.githooks`, enable once with `git config core.hooksPath .githooks`) redraws it on every commit.
 
 ## Layout

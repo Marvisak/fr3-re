@@ -3,11 +3,17 @@
 Each function in a source file is preceded by a marker comment with its original address:
     // FUNCTION: 0x401030
 The linker keeps an object's code together, so function k sits at our offset (addr_k - addr_first) in the object's
-_TEXT. Bytes the object leaves to the linker (its FIXUPP locations) are not compared. A function is `matching` when
-every other byte equals the original and its size is the same; anything else is `nonmatching` with a score.
-Updates the status column of docs/functions.csv and prints a report.
+_TEXT. A function is `matching` when
+  1. every byte equals the original, except bytes the linker fills in (relocations), and its size is the same, and
+  2. every relocation in it points where the original's bytes point: the target address implied by the original is
+     computed for each relocation and must agree with the symbol's address. Symbol addresses come from function
+     markers, docs/library.csv (Watcom runtime) and everything learned while checking; one name must always mean
+     one address, and one address one name (runtime aliases excepted).
+The file's initialised data (strings, constants, initialised globals) is compared too, at the addresses its code's
+relocations place it; a difference there is reported per file.
+Writes statuses into docs/functions.csv and every symbol learned into docs/symbols.csv.
 Usage: python tools/match.py [src/file.c ...] [-v]"""
-import csv, os, pathlib, re, subprocess, sys, tempfile
+import collections, csv, os, pathlib, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / '3rdparty' / 'watcom11c'
@@ -15,6 +21,7 @@ FLAGS = ['-zq', '-5r', '-s', '-otexanh', '-of', '-fp5', '-zu', f'-i={ROOT / "src
 ENV = dict(os.environ, WATCOM=str(W), INCLUDE=f'{W / "h"};{W / "h" / "nt"}',
            PATH=f'{W / "binnt"};{W / "binw"};{os.environ["PATH"]}')
 MARK = re.compile(r'^//\s*FUNCTION:\s*0x([0-9a-fA-F]+)[^\n]*\n[^(\n]*?(\w+)\s*\(', re.M)
+LOC_SIZE = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2, 9: 4, 11: 6, 13: 4}
 
 
 def index(b, i):
@@ -22,10 +29,16 @@ def index(b, i):
     return ((b[i] & 0x7f) << 8 | b[i + 1], i + 2) if b[i] & 0x80 else (b[i], i + 1)
 
 
-def text_segment(obj):
-    """(code bytes, set of fixup offsets) of the object's _TEXT segment."""
-    lnames, segs = [None], [None]
-    code, fix = bytearray(), set()
+def parse_obj(obj):
+    """Parse an OMF object: _TEXT bytes, relocations in _TEXT, public symbols.
+    relocs: [(offset in _TEXT, size, self_relative, (kind, name), displacement)], kind 'ext' | 'seg' | 'grp'.
+    publics: {name: (segment name, offset)} (PUBDEF and LPUBDEF)."""
+    lnames, segs, grps, exts = [None], [None], [None], [None]
+    code, relocs, publics = bytearray(), [], {}
+    segdata = collections.defaultdict(bytearray)
+    segfix = collections.defaultdict(set)
+    seglen = {}
+    threads = {}
     i, last = 0, None
     while i + 3 <= len(obj):
         t, n = obj[i], int.from_bytes(obj[i + 1:i + 3], 'little')
@@ -37,39 +50,93 @@ def text_segment(obj):
                 lnames.append(b[j + 1:j + 1 + b[j]].decode())
                 j += 1 + b[j]
         elif t in (0x98, 0x99):  # SEGDEF: attr, length (2/4), name index
-            j = 1 + (4 if t == 0x99 else 2)
-            segs.append(lnames[index(b, j)[0]])
+            segs.append(lnames[index(b, 1 + (4 if t == 0x99 else 2))[0]])
+            seglen[segs[-1]] = int.from_bytes(b[1:5] if t == 0x99 else b[1:3], 'little')
+        elif t == 0x9A:  # GRPDEF
+            grps.append(lnames[index(b, 0)[0]])
+        elif t in (0x8C, 0xB4):  # EXTDEF / LEXTDEF
+            j = 0
+            while j < len(b):
+                exts.append(b[j + 1:j + 1 + b[j]].decode(errors='replace'))
+                j = index(b, j + 1 + b[j])[1]
+        elif t == 0xB0:  # COMDEF: name, type index, data type, length(s)
+            j = 0
+            while j < len(b):
+                exts.append(b[j + 1:j + 1 + b[j]].decode(errors='replace'))
+                j = index(b, j + 1 + b[j])[1]
+                kind = b[j]
+                j += 1
+                for _ in range(2 if kind == 0x61 else 1):
+                    j += {0x81: 3, 0x84: 4, 0x88: 5}.get(b[j], 1)
+        elif t in (0x90, 0x91, 0xB6, 0xB7):  # PUBDEF / LPUBDEF
+            _, j = index(b, 0)
+            seg, j = index(b, j)
+            if seg == 0:
+                j += 2
+            while j < len(b):
+                name = b[j + 1:j + 1 + b[j]].decode(errors='replace')
+                j += 1 + b[j]
+                off = int.from_bytes(b[j:j + (4 if t & 1 else 2)], 'little')
+                j = index(b, j + (4 if t & 1 else 2))[1]
+                publics[name] = (segs[seg], off)
         elif t in (0xA0, 0xA1):  # LEDATA
             seg, j = index(b, 0)
             off = int.from_bytes(b[j:j + (4 if t == 0xA1 else 2)], 'little')
             j += 4 if t == 0xA1 else 2
-            last = (segs[seg], off) if segs[seg] == '_TEXT' else None
-            if last:
-                data = b[j:]
+            last = off if segs[seg] == '_TEXT' else None
+            last_seg = (segs[seg], off)
+            data = b[j:]
+            buf = segdata[segs[seg]]
+            buf.extend(b'\0' * max(0, off + len(data) - len(buf)))
+            buf[off:off + len(data)] = data
+            if last is not None:
                 code.extend(b'\0' * max(0, off + len(data) - len(code)))
                 code[off:off + len(data)] = data
-        elif t in (0x9C, 0x9D) and last:  # FIXUPP for the previous LEDATA
+        elif t in (0x9C, 0x9D):  # FIXUPP for the previous LEDATA
             j = 0
             while j < len(b):
-                if b[j] & 0x80 == 0:  # THREAD subrecord: method < 4 carries an index
-                    method = (b[j] >> 2) & 7
+                if b[j] & 0x80 == 0:  # THREAD: 0 D 0 method(3) thread(2)
+                    frame, method, num = b[j] & 0x40, (b[j] >> 2) & 7, b[j] & 3
                     j += 1
-                    if method < 4:
+                    if not frame:
+                        idx, j = index(b, j)
+                        threads[num] = (method & 3, idx)
+                    elif method < 3:
                         j = index(b, j)[1]
                     continue
+                self_rel = not b[j] & 0x40
                 loc = (b[j] >> 2) & 0xf
-                pos = last[1] + (((b[j] & 3) << 8) | b[j + 1])
-                size = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2, 9: 4, 11: 6, 13: 4}.get(loc, 4)
-                fix.update(range(pos, pos + size))
+                pos = ((b[j] & 3) << 8) | b[j + 1]
                 fd = b[j + 2]
                 j += 3
                 if not fd & 0x80 and (fd >> 4) & 7 < 3:  # explicit frame datum
                     j = index(b, j)[1]
-                if not fd & 0x08:  # explicit target datum
-                    j = index(b, j)[1]
+                if fd & 0x08:  # target from a thread; P supplies the high method bit
+                    method, idx = threads[fd & 3]
+                    method |= fd & 0x04
+                else:
+                    method = fd & 0x07
+                    idx, j = index(b, j)
+                disp = 0
                 if not fd & 0x04:  # target displacement
-                    j += 4 if t == 0x9D else 2
-    return bytes(code), fix
+                    size = 4 if t == 0x9D else 2
+                    disp = int.from_bytes(b[j:j + size], 'little', signed=True)
+                    j += size
+                segfix[last_seg[0]].update(range(last_seg[1] + pos, last_seg[1] + pos + LOC_SIZE.get(loc, 4)))
+                if last is None:
+                    continue
+                kind = method & 3
+                target = ('seg', segs[idx]) if kind == 0 else ('grp', grps[idx]) if kind == 1 else ('ext', exts[idx])
+                relocs.append((last + pos, LOC_SIZE.get(loc, 4), self_rel, target, disp))
+    parse_obj.segments = {name: (bytes(segdata[name]) + b'\0' * (n - len(segdata[name])), segfix[name])
+                          for name, n in seglen.items()}
+    return bytes(code), relocs, publics
+
+
+def text_segment(obj):
+    """(code bytes, set of relocated byte offsets) of the object's _TEXT segment."""
+    code, relocs, _ = parse_obj(obj)
+    return code, {o + k for o, size, *_ in relocs for k in range(size)}
 
 
 def compile_c(src):
@@ -84,50 +151,189 @@ def compile_c(src):
         return obj.read_bytes()
 
 
+class Symbols:
+    """Name <-> address bookkeeping. Every name has one address; every address one name, runtime aliases excepted."""
+
+    def __init__(self):
+        self.addr, self.where, self.kind = {}, {}, {}
+        self.names = collections.defaultdict(set)
+        self.aliases = collections.defaultdict(set)
+
+    def known(self, name, addr, where, kind='code', alias_ok=False):
+        self.addr[name], self.where[name], self.kind[name] = addr, where, kind
+        self.names[addr].add(name)
+        if alias_ok:
+            self.aliases[addr].add(name)
+
+    def claim(self, name, addr, where, kind):
+        """Record that `where` needs `name` at `addr`. Returns an error message or None."""
+        if name in self.addr:
+            if self.addr[name] != addr:
+                return f'{name} is 0x{self.addr[name]:x} ({self.where[name]}) but the original uses 0x{addr:x} here'
+            return None
+        others = self.names[addr] - self.aliases[addr] - {name}
+        if others:
+            return f'0x{addr:x} is already {", ".join(sorted(others))}, but this code calls it {name}'
+        self.known(name, addr, where, kind)
+        return None
+
+
+def check_relocs(src, code, relocs, publics, first, img, base, syms):
+    """Verify every relocation; returns {offset: message} for the ones that point somewhere else than the original's."""
+    rel = str(src.relative_to(ROOT))
+    seg_base = {'_TEXT': first}
+    errors = {}
+    pending = []
+    for off, size, self_rel, (kind, name), disp in relocs:
+        if size != 4:
+            errors[off] = f'unsupported {size}-byte relocation to {name}'
+            continue
+        loc = first + off
+        orig = int.from_bytes(img[loc - base:loc - base + 4], 'little', signed=self_rel)
+        addend = int.from_bytes(code[off:off + 4], 'little', signed=True) + disp
+        implied = (loc + 4 + orig if self_rel else orig) - addend
+        implied &= 0xffffffff
+        if kind == 'ext' and name in publics:  # defined in this file: check against our own segment
+            kind, (name, pub_off) = 'seg', publics[name]
+            implied -= pub_off
+        if kind == 'seg':
+            if name in seg_base and seg_base[name] != implied:
+                errors[off] = (f'{name} of this file at 0x{implied:x} here, but 0x{seg_base[name]:x} by an earlier '
+                               f'reference')
+            seg_base.setdefault(name, implied)
+        elif kind == 'grp':
+            if implied != 0:  # FLAT/DGROUP-relative references must resolve to absolute addresses
+                pending.append((off, f'{name}-relative reference resolves to 0x{implied:x}'))
+        else:
+            pending.append((off, name, implied))
+    for item in pending:
+        if len(item) == 2:
+            errors[item[0]] = item[1]
+            continue
+        off, name, implied = item
+        e = syms.claim(name, implied, rel, 'code' if name.endswith('_') else 'data')
+        if e:
+            errors[off] = e
+    for name, (seg, off) in publics.items():  # our own symbols, now that segment bases are known
+        if seg in seg_base and not name.startswith('L$'):
+            e = syms.claim(name, seg_base[seg] + off, rel, 'code' if seg == '_TEXT' else 'data')
+            if e:
+                errors.setdefault(-1, e)
+    check_relocs.seg_base = seg_base
+    return errors
+
+
+def check_data(segments, seg_base, img, base, end, publics=None, init_end=None):
+    """Compare this file's initialised data (CONST, CONST2, _DATA) with the original at the addresses its code uses,
+    and check every global sits in the right kind of section: the original's initialised data ends at init_end, so a
+    _BSS symbol below it was initialised in the original (and a _DATA one above it was not). Returns messages."""
+    out = []
+    for name, (seg, off) in (publics or {}).items():
+        if seg in ('_BSS', '_DATA') and seg in seg_base and init_end:
+            a = seg_base[seg] + off
+            if (seg == '_BSS') != (a >= init_end):
+                out.append(f'{name} at 0x{a:x} is {"uninitialised" if seg == "_BSS" else "initialised"} here but '
+                           f'{"initialised" if seg == "_BSS" else "uninitialised"} in the original: '
+                           f'{"give it an initialiser" if seg == "_BSS" else "drop its initialiser"}')
+    for name in ('CONST', 'CONST2', '_DATA'):
+        data, fix = segments.get(name, (b'', set()))
+        if not data:
+            continue
+        if name not in seg_base:
+            out.append(f'{name}: {len(data)} bytes, but no code reference places it, so it is not checked')
+            continue
+        a = seg_base[name] - base
+        bad = [k for k in range(len(data)) if k not in fix and (a + k >= end or img[a + k] != data[k])]
+        if bad:
+            out.append(f'{name} at 0x{seg_base[name]:x}: {len(bad)}/{len(data)} bytes differ, first at +0x{bad[0]:x} '
+                       f'(ours {data[bad[0]:bad[0] + 8].hex()} original {img[a + bad[0]:a + bad[0] + 8].hex()})')
+    return out
+
+
 def main():
     import pefile
     pe = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe'))
     img, base = pe.get_memory_mapped_image(), pe.OPTIONAL_HEADER.ImageBase
+    dgroup = next(x for x in pe.sections if x.Name.rstrip(b'\0') == b'DGROUP')
+    init_end = base + dgroup.VirtualAddress + dgroup.SizeOfRawData  # initialised data ends here; .bss follows
     csv_path = ROOT / 'docs' / 'functions.csv'
     rows = list(csv.DictReader(open(csv_path)))
     by_addr = {int(r['address'], 16): r for r in rows}
     verbose = '-v' in sys.argv
     args = [a for a in sys.argv[1:] if a != '-v']
-    files = [pathlib.Path(a).resolve() for a in args] or sorted((ROOT / 'src').rglob('*.c'))
-    total = good = 0
-    for src in files:
+    all_files = sorted((ROOT / 'src').rglob('*.c'))
+    files = [pathlib.Path(a).resolve() for a in args] or all_files
+
+    syms = Symbols()
+    for r in csv.DictReader(open(ROOT / 'docs' / 'library.csv')):
+        syms.known(r['name'], int(r['address'], 16), 'library.csv', alias_ok=True)
+    marks_by_file = {}
+    for src in all_files:  # every marker everywhere, so a call into another file is checked against its marker
         marks = MARK.findall(src.read_text(errors='replace'))
+        marks_by_file[src] = marks
+        for a, n in marks:
+            e = syms.claim(n + '_', int(a, 16), str(src.relative_to(ROOT)), 'code')
+            if e:
+                print(f'  marker conflict: {e}')
+
+    total = good = data_bad = 0
+    for src in files:
+        marks = marks_by_file.get(src) or MARK.findall(src.read_text(errors='replace'))
         addrs = [int(a, 16) for a, _ in marks]
         fname = {int(a, 16): n for a, n in marks}
         if not addrs:
             continue
-        code, fix = text_segment(compile_c(src))
+        code, relocs, publics = parse_obj(compile_c(src))
+        fix = {o + k for o, size, *_ in relocs for k in range(size)}
+        segments = parse_obj.segments
+        reloc_errors = check_relocs(src, code, relocs, publics, addrs[0], img, base, syms)
+        data_errors = check_data(segments, check_relocs.seg_base, img, base, len(img), publics, init_end)
         for a in addrs:
             row = by_addr.get(a)
             if not row:
                 print(f'  {src.name}: 0x{a:x} is not a function start in docs/functions.csv')
                 continue
             size, off = int(row['size']), a - addrs[0]
-            # Ghidra's size counts only the function's own bytes; compare up to the next marker for padding.
             orig = img[a - base:a - base + size]
             mine = code[off:off + size]
             same = sum(1 for k in range(size) if off + k in fix or (k < len(mine) and mine[k] == orig[k]))
-            ok = same == size and len(mine) == size
+            bad_relocs = [m for o, m in reloc_errors.items() if off <= o < off + size]
+            ok = same == size and len(mine) == size and not bad_relocs
             row['status'] = 'matching' if ok else 'nonmatching'
             row['name'] = fname[a]
             total += 1
             good += ok
             if verbose or not ok:
                 print(f'  {"OK " if ok else "   "}{100 * same / size:6.2f}%  0x{a:08x} {size:5}  {row["name"]}  ({src.relative_to(ROOT)})')
-                if verbose and not ok:
+                for m in bad_relocs:
+                    print(f'       relocation: {m}')
+                if verbose and same != size:
                     bad = [k for k in range(size) if off + k not in fix and (k >= len(mine) or mine[k] != orig[k])]
                     print('       first differences at +' + ', +'.join(f'0x{k:x}' for k in bad[:8]))
-        print(f'{src.relative_to(ROOT)}: {len(addrs)} functions, _TEXT 0x{addrs[0]:x}-0x{addrs[0] + len(code):x}')
+        if -1 in reloc_errors:
+            print(f'  {src.relative_to(ROOT)}: {reloc_errors[-1]}')
+        for m in data_errors:
+            print(f'  data: {m}')
+        data_bad += bool(data_errors)
+        print(f'{src.relative_to(ROOT)}: {len(addrs)} functions, _TEXT 0x{addrs[0]:x}-0x{addrs[0] + len(code):x}, '
+              f'{len(relocs)} relocations, {len(reloc_errors)} wrong')
+
+    # Names learned for functions nobody has decompiled yet go into the function list too.
+    for name, a in syms.addr.items():
+        r = by_addr.get(a)
+        if r and r['status'] == 'todo' and syms.kind[name] == 'code' and syms.where[name] != 'library.csv':
+            r['name'] = name.rstrip('_')
     with open(csv_path, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=rows[0].keys())
         w.writeheader()
         w.writerows(rows)
-    print(f'{good}/{total} functions matching')
+    with open(ROOT / 'docs' / 'symbols.csv', 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['address', 'name', 'kind', 'first seen'])
+        for name in sorted(syms.addr, key=lambda n: syms.addr[n]):
+            if syms.where[name] != 'library.csv':
+                w.writerow([f'0x{syms.addr[name]:08x}', name, syms.kind[name], syms.where[name]])
+    print(f'{good}/{total} functions matching; data differs in {data_bad} of {len(files)} files')
 
 
 if __name__ == '__main__':

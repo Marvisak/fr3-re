@@ -1,7 +1,10 @@
 # FR3-RE: notes for agents
 
 Byte-exact decompilation of Ford Racing 3 (`fr3.exe`, Czech retail build of Dec 20 2004, md5 `71bfa823...`).
-**The goal is 100% identical bytes. "Close" is not done.** A function is finished only when `tools/match.py` says OK.
+**The goal is 100% identical bytes. "Close" is not done.** A function is finished only when `tools/match.py` says OK,
+which means: same instruction bytes, **every relocation pointing at the same target as the original** (calls,
+globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), and the file's initialised data
+(strings, constants, initialised globals) identical. A file is done when it reports `0 wrong` and no `data:` line.
 
 ## Hard rules
 
@@ -91,6 +94,15 @@ Worked:
 - **Statement placement around calls decides spills.** `size = *src; dst = SafeAlloc(...); src++; srcSize -= 4;`
   matched; `*src++` before the call, or the adjustments elsewhere, spilled a different value.
 - docs/nonmatching.md has a "solved, and how" table: check it when a symptom looks familiar.
+
+- **Byte-identical code can still be wrong.** Relocated bytes (addresses) aren't compared as bytes, so two stores
+  in swapped order look identical until the relocation check sees `[x+0x14]` where the original has `[x+0x10]`.
+  Under `-zu`, `s.fn = ...; s.data = ...;` (natural order) gives the original's order in asyncfc.c.
+- **Globals: initialised vs not decides the section.** `int numPools = 0;` goes to `_DATA`, `int numPools;` to
+  `_BSS`; the original's choice is visible from the address (`_DATA` ends at 0x59b600, `.bss` follows). Watcom
+  keeps definition order inside each section, and objects' sections follow link order. Initialisers must have the
+  original's values (`tempPool` starts as 0xfffcffff, an "invalid handle").
+- Watcom symbol names: functions `Name_` (trailing underscore), data `_name` (leading underscore).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
