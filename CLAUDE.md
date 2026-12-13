@@ -50,7 +50,7 @@ has our names.
 ## Toolchain facts (see docs/toolchain.md)
 
 - Watcom C/C++ 11.0c (`3rdparty/watcom11c`, from `tools/get_watcom.sh`). Plain C. Flags in `tools/match.py`:
-  `-5r -s -otexanh -of -fp5 -zu`. How each was found:
+  `-5r -s -otexanh -of -fp5 -zu -ei`. How each was found:
   - `-s -otexan`: block layout of the first function (`-ox`/`-os` differ).
   - `-of`: memalloc.c's log functions; only functions with stack locals get `push ebp; mov ebp,esp`.
   - `-fp5` (or `-fp6`): changes *integer* code too (loads into registers instead of memory operands):
@@ -58,10 +58,11 @@ has our names.
   - `-zu` (SS != DS): EBP is never used as a data pointer; fixed `MFileGets` and the register order in
     `AsyncRemoveUpdate` and store order in `AsyncAddUpdate`.
   - `-oh` (repeat optimisations): fixed register choices in memalloc.c loops and mfile.c's switch.
+  - `-ei` (enums are int): zlib inflate.c's `mode` enum is stored as a dword; without it Watcom uses a byte.
   - `-5r` vs `-6r` identical so far; `-4r` breaks things.
 - Compiler version: `python tools/compilers.py 3rdparty/watcom11c 3rdparty/ow10 ...` compiles everything with several
-  builds. Open Watcom 1.1/1.2/1.3 change asyncfc.c by 39-88 bytes per function (ruled out); OW 1.0 gives identical
-  code to 11.0c. The runtime library is 11.0c's byte for byte, so 11.0c it is. Open Watcom 1.0 gives the same code as 11.0c for everything tested.
+  builds. Open Watcom 1.1/1.2/1.3 change asyncfc.c by 39-88 bytes per function (ruled out); OW 1.0 matches one
+  function fewer than 11.0c (zlib). The runtime library is 11.0c's byte for byte, so 11.0c it is. Open Watcom 1.0 gives the same code as 11.0c for everything tested.
 - Runtime library: 11.0c `clib3r.lib` + `math387r.lib`, linked as one block at `0x532c00`-`0x53f7f0`
   (`docs/library.csv`, status `library`, not counted in progress).
 - `__FILE__` strings are `\modules5\...` / `\fr3\source\...`. Use `#line N "\modules5\x\y.c"` before an error
@@ -114,6 +115,12 @@ Worked:
 - **Razorworks edited zlib 1.1.3.** Start from the stock source in `3rdparty/zlib-1.1.3`, but expect changes:
   `adler32` has `if (len < NMAX) k = len; else k = NMAX;` instead of the `?:` (the ternary spills through the
   stack), the stream struct is reordered, and allocation goes through the engine. zlib uses the default flags.
+- zlib map: objects 7-18 are adler32, compress (only compress2), crc32, uncompr, deflate, trees, zutil, inflate,
+  infblock, inftrees, infcodes, infutil, inffast (src/zlib/). `zutil.h` routes ZALLOC/ZFREE to
+  `safe_malloc_aligned_memory`/`safe_free` on `zlib_memory_pool`; `zlib.h` has Razorworks' 44-byte z_stream;
+  allocator-default code and `zfree` checks are removed. Still to do: deflate.c, trees.c.
+- `tools/addmarkers.py <file> name=0xaddr ...` inserts markers; `tools/flagsweep.py <file> "<flags with {a|b}>"`
+  scores a file under many flag sets; `tools/trysrc.py` accepts `@file` snippets for long functions.
 - `?:` and `if`/`else` compile differently in Watcom: a ternary assignment can go through a stack temporary.
 - docs/nonmatching.md has a "solved, and how" table: check it when a symptom looks familiar.
 

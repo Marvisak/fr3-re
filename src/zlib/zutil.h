@@ -212,9 +212,11 @@ typedef uLong (ZEXPORT *check_func) OF((uLong check, const Bytef *buf,
 voidpf zcalloc OF((voidpf opaque, unsigned items, unsigned size));
 void   zcfree  OF((voidpf opaque, voidpf ptr));
 
-#define ZALLOC(strm, items, size) \
-           (*((strm)->zalloc))((strm)->opaque, (items), (size))
-#define ZFREE(strm, addr)  (*((strm)->zfree))((strm)->opaque, (voidpf)(addr))
+/* Razorworks: zlib's allocator callbacks are gone; everything comes from the ZLIB memory pool (zutil.c). */
+#include "../modules5/system/pc/safemem.h"
+extern MEMORY_POOL zlib_memory_pool;
+#define ZALLOC(strm, items, size) safe_malloc_aligned_memory(zlib_memory_pool, (items) * (size), 0)
+#define ZFREE(strm, addr)  safe_free(zlib_memory_pool, (voidpf)(addr))
 #define TRY_FREE(s, p) {if (p) ZFREE(s, p);}
 
 #endif /* _Z_UTIL_H */

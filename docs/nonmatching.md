@@ -3,7 +3,18 @@
 Every function must end byte-identical. This lists the ones that don't yet, with what has been ruled out, so nobody
 repeats it.
 
-None right now: all decompiled functions match.
+## `huft_build` (0x407400, zlib inftrees.c): stack layout
+
+Instructions are identical; only stack offsets differ. The original puts `c[]` at the bottom of the frame
+(ebp-0x120) with `x[]` 0x40 above it; ours has `x[]` at the bottom and `c[]` above, and the spill slots of the
+parameters shift too. Ruled out: local declaration order (swaps and reversals of c/x/u/r), renaming locals, every
+`-o` letter, `-of`/`-zu` on/off, zlib 1.1.4's inftrees.c. FR2's debug info shows stock 1.1.3 declarations and
+struct layouts. Open Watcom 1.1-1.3 change it (worse); 11.0c and OW 1.0 agree.
+
+## `inflate_blocks` (0x406570, zlib infblock.c): 2 bytes
+
+Two zeroed locals are stored in swapped stack slots (`[ebp-0x24]` / `[ebp-0x14]`). Same family as `huft_build`.
+zlib 1.1.4's infblock.c is worse.
 
 ## Solved, and how (to recognise the pattern next time)
 

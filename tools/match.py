@@ -17,7 +17,7 @@ import collections, csv, os, pathlib, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / '3rdparty' / 'watcom11c'
-FLAGS = ['-zq', '-5r', '-s', '-otexanh', '-of', '-fp5', '-zu', f'-i={ROOT / "src" / "include"}']
+FLAGS = ['-zq', '-5r', '-s', '-otexanh', '-of', '-fp5', '-zu', '-ei', f'-i={ROOT / "src" / "include"}']
 ENV = dict(os.environ, WATCOM=str(W), INCLUDE=f'{W / "h"};{W / "h" / "nt"}',
            PATH=f'{W / "binnt"};{W / "binw"};{os.environ["PATH"]}')
 FILE_FLAGS = re.compile(r'^//\s*FLAGS:(.*)$', re.M)  # per-file flags, replacing FLAGS[1:-1]
@@ -222,6 +222,9 @@ def check_relocs(src, code, relocs, publics, first, img, base, syms):
         e = syms.claim(name, implied, rel, 'code' if name.endswith('_') else 'data')
         if e:
             errors[off] = e
+    for name, (seg, off) in publics.items():  # a segment no code reference places: use a symbol another file placed
+        if seg not in seg_base and name in syms.addr and syms.where[name] != rel:
+            seg_base[seg] = syms.addr[name] - off
     for name, (seg, off) in publics.items():  # our own symbols, now that segment bases are known
         if seg in seg_base and not name.startswith('L$'):
             e = syms.claim(name, seg_base[seg] + off, rel, 'code' if seg == '_TEXT' else 'data')
