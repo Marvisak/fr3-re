@@ -50,7 +50,7 @@ address,size,name,status
 0x00401f40,22,deflateInit_,matching
 0x00401f60,535,deflateInit2_,matching
 0x00402180,321,deflateSetDictionary,matching
-0x004022d0,128,deflateReset,nonmatching
+0x004022d0,128,deflateReset,matching
 0x00402350,270,deflateParams,matching
 0x00402460,44,putShortMSB,matching
 0x00402490,116,flush_pending,matching
@@ -61,12 +61,11 @@ address,size,name,status
 0x00402b60,214,lm_init,nonmatching
 0x00402c40,470,longest_match,matching
 0x00402e20,427,fill_window,matching
-0x00402fd0,59,FUN_00402fd0,todo
-0x00403010,228,deflate_stored,nonmatching
+0x00402fd0,304,deflate_stored,nonmatching
 0x00403100,809,deflate_fast,nonmatching
 0x00403430,1003,deflate_slow,nonmatching
 0x00403820,1,FUN_00403820,todo
-0x00403830,115,FUN_00403830,todo
+0x00403830,115,_tr_init,todo
 0x004038b0,124,FUN_004038b0,todo
 0x00403930,302,FUN_00403930,todo
 0x00403a60,612,FUN_00403a60,todo

@@ -336,7 +336,8 @@ int ZEXPORT deflateReset (strm)
     
     if (strm == Z_NULL || strm->state == Z_NULL) /* Razorworks: no allocator check */ return Z_STREAM_ERROR;
 
-    strm->total_in = strm->total_out = 0;
+    strm->total_in = 0; /* Razorworks: two statements (zlib: total_in = total_out = 0) */
+    strm->total_out = 0;
     strm->msg = Z_NULL; /* use zfree if we ever allocate msg dynamically */
     strm->data_type = Z_UNKNOWN;
 
@@ -1087,7 +1088,7 @@ local void fill_window(s)
  * NOTE: this function should be optimized to avoid extra copying from
  * window to pending_buf.
  */
-// FUNCTION: 0x403010
+// FUNCTION: 0x402fd0
 local block_state deflate_stored(s, flush)
     deflate_state *s;
     int flush;
