@@ -37,11 +37,7 @@ void initialise_control_database(void)
 {
 	TAG_MEMORY_FILE *file_ptr;
 	DATABASE_CONTROL *current_control;
-	DATABASE_CONTROL *inherit_control;
 	int index;
-	LINKED_LIST_ELEMENT *new_element;
-	float value;
-	char inherit_name[DATABASE_NAME_LENGTH];
 
 	new_control_database = create_linked_list("Control Database", sizeof(DATABASE_CONTROL), destroy_control_database_element,
 		0, 0, 0, 0);
@@ -59,20 +55,25 @@ void initialise_control_database(void)
 				case FILE_TAG_DPAD_INPUT_ARRAY:
 					for (index = 0; index < CONTROL_ARRAY_SIZE; index++)
 					{
-						value = get_next_file_float(file_ptr);
+						float value = get_next_file_float(file_ptr);
 						current_control->dpad_input_array[index] = get_next_file_float(file_ptr);
 					}
 					break;
 				case FILE_TAG_INHERIT_TYPE:
+				{
+					char inherit_name[DATABASE_NAME_LENGTH];
+					DATABASE_CONTROL *inherit_control;
+
 					get_next_file_string(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
 					inherit_control = get_database_control_data(inherit_name);
 					copy_control_data(current_control, inherit_control);
 					current_control->inherit_data = inherit_control;
 					break;
+				}
 				case FILE_TAG_JOYPAD_PC_INPUT_ARRAY:
 					for (index = 0; index < CONTROL_ARRAY_SIZE; index++)
 					{
-						value = get_next_file_float(file_ptr);
+						float value = get_next_file_float(file_ptr);
 						current_control->joypad_input_array[index] = get_next_file_float(file_ptr);
 					}
 					break;
@@ -80,14 +81,14 @@ void initialise_control_database(void)
 				case FILE_TAG_JOYPAD_XBOX_INPUT_ARRAY:
 					for (index = 0; index < CONTROL_ARRAY_SIZE; index++)
 					{
-						value = get_next_file_float(file_ptr);
+						float value = get_next_file_float(file_ptr);
 						value = get_next_file_float(file_ptr);
 					}
 					break;
 				case FILE_TAG_STEERING_ANGLE_ARRAY:
 					for (index = 0; index < CONTROL_ARRAY_SIZE; index++)
 					{
-						value = get_next_file_float(file_ptr);
+						float value = get_next_file_float(file_ptr);
 						current_control->steering_angle_array[index] = get_next_file_float(file_ptr);
 					}
 					break;
@@ -100,7 +101,7 @@ void initialise_control_database(void)
 				case FILE_TAG_STEERING_SPEED_ARRAY:
 					for (index = 0; index < CONTROL_ARRAY_SIZE; index++)
 					{
-						value = get_next_file_float(file_ptr);
+						float value = get_next_file_float(file_ptr);
 						current_control->steering_speed_array[index] = get_next_file_float(file_ptr);
 					}
 					break;
@@ -110,19 +111,20 @@ void initialise_control_database(void)
 				case FILE_TAG_WHEEL_ANGLE_ARRAY:
 					for (index = 0; index < CONTROL_ARRAY_SIZE; index++)
 					{
-						value = get_next_file_float(file_ptr);
+						float value = get_next_file_float(file_ptr);
 						current_control->wheel_angle_array[index] = get_next_file_float(file_ptr);
 					}
 					break;
 				case FILE_TAG_WHEEL_INPUT_ARRAY:
 					for (index = 0; index < CONTROL_ARRAY_SIZE; index++)
 					{
-						value = get_next_file_float(file_ptr);
+						float value = get_next_file_float(file_ptr);
 						current_control->wheel_input_array[index] = get_next_file_float(file_ptr);
 					}
 					break;
 				case FILE_TAG_TYPE:
-					new_element = create_linked_list_element(new_control_database, index, 0, 0);
+				{
+					LINKED_LIST_ELEMENT *new_element = create_linked_list_element(new_control_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_control_database, NULL);
 					current_control = (DATABASE_CONTROL *)(new_element + 1);
 					get_next_file_string(file_ptr, current_control->name, DATABASE_NAME_LENGTH);
@@ -130,6 +132,7 @@ void initialise_control_database(void)
 					current_control->scale_b = 1.0f;
 					index++;
 					break;
+				}
 				case FILE_TAG_END:
 					close_game_tag_memory_file(CONTROL_MEMORY_POOL, file_ptr);
 					set_linked_list_allowed_to_edit_flag(new_control_database, 0);

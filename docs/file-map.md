@@ -561,7 +561,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 550 | `522760-523147` | 5 |  | \fr3\source\database\db_setup.c |  |
 | 551 | `523150-523979` | 18 |  | \fr3\source\database\db_track.c |  |
 | 552 | `523980-523d29` | 19 |  | ? |  |
-| 553 | `523d30-52427f` | 16 |  | \fr3\source\database\db_tun.c |  |
+| 553 | `523d30-52427f` | 16 | 16 | \fr3\source\database\db_tun.c |  |
 | 554 | `524280-525ca1` | 37 |  | \fr3\source\backrend\backrend.c |  |
 | 555 | `525cb0-52742f` | 37 |  | \fr3\source\race\race.c |  |
 | 556 | `527430-527c0f` | 32 |  | ? |  |
