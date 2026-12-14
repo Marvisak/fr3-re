@@ -1,0 +1,29 @@
+/* Shared by the \fr3\source\database\db_*.c readers. Header name and contents ours. */
+#ifndef DATABASE_H
+#define DATABASE_H
+
+#include <string.h>
+#include <linklist.h>
+#include <file_tag.h>
+#include <debug.h>
+
+#define DATABASE_NAME_LENGTH 20
+#define NUMBER_OF_TEXT_ENUMS 0x671
+#define NUMBER_OF_SPEECH_SAMPLES 0xe2
+#define NUMBER_OF_GAME_TYPES 12
+
+/* enum name tables defined elsewhere; names ours */
+extern char *difficulty_level_names[];
+extern char *game_type_names[];
+extern char *speech_sample_names[];
+extern wchar_t *text_enum_names[];
+
+extern wchar_t *char_to_wchar(wchar_t *wstring, unsigned char *string);
+extern int safe_sprintf(char *dst, int size, const char *fmt, ...);
+extern char *safe_strcpy(char *dst, int size, const char *src);
+
+/* lookups in db_track.c and db_car.c; names unknown yet */
+extern int func_5234d0(char *name);
+extern int func_51f8a0(char *name);
+
+#endif
