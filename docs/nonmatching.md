@@ -128,6 +128,14 @@ leaves the store before the call. Fixed on the way: `current_track = NULL;` must
 24), FR2's function-scope `tag`/`name`/`wname`/`new_element`, function-scope `i`/`difficulty`, case order (TRACK
 first/last), `for (;;)`, memset/NULL order, `track_id = index++`, every order of the four statements after the
 string read, current_track assigned after the read or via `((DATABASE_TRACK *)(new_element + 1))->name`.
+Second round: with the store after the call *and* `current_track = NULL` before the load, everything up to the
+difficulty loop matches; only that loop differs (ours puts `difficulty` in ECX and stores `[edi+ecx*4+0x7c]`, the
+original keeps it in EDX and builds `ecx = edi + difficulty*4` once). Declaring `unsigned char difficulty` (or
+`char`) gives the original's pointer form and is 7 bytes off (only the zero-extension `xor eax,eax; mov al,dl`
+remains): so the original index is a full int that the allocator handles like that. No int spelling found yet:
+unsigned/long/short, block/case/function scope at every declaration position (48), every zero-store order,
+separate `float[4]` arrays, a `float *data` pointer, `do { } while (tag != FILE_TAG_END)`, function-scope tag,
+element derived from current_track (168 TRACK-case variants swept).
 
 ## Solved, and how (to recognise the pattern next time)
 
