@@ -234,5 +234,10 @@ Worked:
   0x8dba58 destroy). `match.py` keys symbols by name across files, so FR2's per-file `static create_entity_fn` must
   get unique names (`create_world_entity_fn`).
 
+- **Oversized functions.csv entries merge objects.** An entry whose size runs over zero padding makes
+  filemap_ranges.py join two objects (object 456 showed 2/9). Dec 2026 check: no entry spans zero padding any more.
+  Four overlaps are left on purpose: 0x413ec2, 0x4b2300, 0x4b4700 and 0x4ba0c0 are bogus Ghidra entries that start
+  mid-instruction inside 0x413ec0/0x4b2290/0x4b4620/0x4ba0b0; delete them when those functions are worked on.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
