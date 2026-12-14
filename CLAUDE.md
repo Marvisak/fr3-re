@@ -12,6 +12,8 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 - Sources in `src/` must have **CRLF** line endings (`.gitattributes` enforces it; `match.py` refuses LF).
   Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked into the code.
 - Don't edit `src/` with Git Bash `sed -i`: it silently turns CRLF into LF. Use Python (bytes) or the Edit tool.
+- Style (zlib excepted, it stays stock): tabs, braces on their own lines, `case` labels one level inside the
+  `switch` braces, no braces around a single statement, continuation lines one tab deeper than the statement.
 - Per-file flags: a `// FLAGS: ...` line in a source file replaces the default flags (everything between `-zq` and
   `-i=`). Use it only with evidence. No file needs one at the moment.
 - Ghidra-side scripts run with `tools/.venv-mcp/Scripts/python`; plain tools with system `python`.
