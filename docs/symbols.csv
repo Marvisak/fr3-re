@@ -340,6 +340,7 @@ address,name,kind,first seen
 0x0042ce20,func_42ce20_,code,src\unnamed\obj086.c
 0x0042e1d0,func_42e1d0_,code,src\unnamed\obj508.c
 0x0042e3c0,get_next_file_tag_,code,src\fr3\source\database\db_gearb.c
+0x0042e4a0,get_next_file_int_,code,src\fr3\source\database\db_mat.c
 0x0042e510,get_next_file_float_,code,src\fr3\source\database\db_gearb.c
 0x0042e650,get_next_file_string_,code,src\fr3\source\database\db_gearb.c
 0x0042e6b0,get_next_file_enum_,code,src\fr3\source\database\db_gearb.c
@@ -379,6 +380,7 @@ address,name,kind,first seen
 0x00436190,func_436190_,code,src\unnamed\obj109.c
 0x00436f60,func_436f60_,code,src\unnamed\at436120.c
 0x00438310,func_438310_,code,src\unnamed\at436120.c
+0x0043db10,get_object_3d_sub_object_id_from_name_,code,src\fr3\source\database\db_mat.c
 0x0043f410,func_43f410_,code,src\unnamed\at436120.c
 0x0044ad50,func_44ad50_,code,src\unnamed\at436120.c
 0x0044add0,func_44add0_,code,src\unnamed\at436120.c
@@ -767,8 +769,14 @@ address,name,kind,first seen
 0x00521a90,destroy_gearbox_database_element_,code,src\fr3\source\database\db_gearb.c
 0x00521aa0,copy_gearbox_data_,code,src\fr3\source\database\db_gearb.c
 0x00521ae0,get_database_gearbox_data_,code,src\fr3\source\database\db_gearb.c
-0x00521b20,func_521b20_,code,src\unnamed\at51de60.c
-0x00521ca0,func_521ca0_,code,src\unnamed\at51de60.c
+0x00521b20,initialise_material_database_,code,src\fr3\source\database\db_mat.c
+0x00521ca0,deinitialise_material_database_,code,src\fr3\source\database\db_mat.c
+0x00521cb0,initialise_material_database_sub_object_ids_,code,src\fr3\source\database\db_mat.c
+0x00521d10,walk_material_database_,code,src\fr3\source\database\db_mat.c
+0x00521d30,destroy_material_database_element_,code,src\fr3\source\database\db_mat.c
+0x00521d40,get_material_database_,code,src\fr3\source\database\db_mat.c
+0x00521d50,get_database_material_data_,code,src\fr3\source\database\db_mat.c
+0x00521d90,get_database_material_data_from_sub_object_id_,code,src\fr3\source\database\db_mat.c
 0x00521e50,func_521e50_,code,src\unnamed\at51de60.c
 0x005223e0,func_5223e0_,code,src\unnamed\at51de60.c
 0x00522760,func_522760_,code,src\unnamed\at51de60.c
@@ -899,6 +907,7 @@ address,name,kind,first seen
 0x00594d00,_drive_type_names,data,src\fr3\source\database\db_gearb.c
 0x00594d14,_diff_type_names,data,src\fr3\source\database\db_gearb.c
 0x00594d28,_new_gearbox_database,data,src\fr3\source\database\db_gearb.c
+0x00594d2c,_new_material_database,data,src\fr3\source\database\db_mat.c
 0x00595ca4,_IID_IDxDiagProvider,data,src\unnamed\getdxver.c
 0x00595cb4,_CLSID_DxDiagProvider,data,src\unnamed\getdxver.c
 0x0059c010,_asynchronous_file_updates,data,src\modules5\system\asyncfc.c

@@ -20,8 +20,8 @@ extern void func_5213e0(void);
 extern void func_5217d0(void);
 extern void initialise_gearbox_database(void);
 extern void deinitialise_gearbox_database(void);
-extern void func_521b20(void);
-extern void func_521ca0(void);
+extern void initialise_material_database(void);
+extern void deinitialise_material_database(void);
 extern void func_521e50(void);
 extern void func_5223e0(void);
 extern void func_522760(void);
@@ -43,7 +43,7 @@ void func_51de60(void)
 	initialise_gearbox_database();
 	func_521e50();
 	func_522760();
-	func_521b20();
+	initialise_material_database();
 	func_523150();
 	func_5236c0();
 	func_5213e0();
@@ -59,7 +59,7 @@ void func_51deb0(void)
 	func_51f830();
 	func_5217d0();
 	func_523470();
-	func_521ca0();
+	deinitialise_material_database();
 	func_520040();
 	func_522d10();
 	func_5223e0();
