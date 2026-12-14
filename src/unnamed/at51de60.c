@@ -18,8 +18,8 @@ extern void func_520e20(void);
 extern void func_521290(void);
 extern void func_5213e0(void);
 extern void func_5217d0(void);
-extern void func_521850(void);
-extern void func_521a80(void);
+extern void initialise_gearbox_database(void);
+extern void deinitialise_gearbox_database(void);
 extern void func_521b20(void);
 extern void func_521ca0(void);
 extern void func_521e50(void);
@@ -40,7 +40,7 @@ void func_51de60(void)
 	func_5200b0();
 	func_520930();
 	func_520e20();
-	func_521850();
+	initialise_gearbox_database();
 	func_521e50();
 	func_522760();
 	func_521b20();
@@ -63,7 +63,7 @@ void func_51deb0(void)
 	func_520040();
 	func_522d10();
 	func_5223e0();
-	func_521a80();
+	deinitialise_gearbox_database();
 	func_521290();
 	func_520c30();
 	func_520350();

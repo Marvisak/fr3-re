@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="3498" viewBox="0 0 800 3498" role="img" aria-label="fr3.exe object files: 140 of 577 complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="3498" viewBox="0 0 800 3498" role="img" aria-label="fr3.exe object files: 141 of 577 complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -17,7 +17,7 @@
 </style>
 <rect class="card" x="4.5" y="4.5" width="791" height="3489" rx="6"/>
 <text x="24" y="38" font-size="18" font-weight="600">Object files</text>
-<text x="776" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete 140   <tspan class="part">■</tspan> in progress 5   <tspan class="track">■</tspan> not started 432</text>
+<text x="776" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete 141   <tspan class="part">■</tspan> in progress 5   <tspan class="track">■</tspan> not started 432</text>
 <rect class="done" x="24" y="60" width="11" height="11" rx="2"><title>#1 modules5/system/asyncfc.c: 4 / 4</title></rect>
 <rect class="done" x="38" y="60" width="11" height="11" rx="2"><title>#2 unnamed/flag582ab0.c: 1 / 1</title></rect>
 <rect class="done" x="52" y="60" width="11" height="11" rx="2"><title>#3 unnamed/pcstubs.c: 12 / 12</title></rect>
@@ -564,7 +564,7 @@
 <rect class="track" x="626" y="200" width="11" height="11" rx="2"><title>#544 no source: 0 / 11</title></rect>
 <rect class="track" x="640" y="200" width="11" height="11" rx="2"><title>#545 no source: 0 / 5</title></rect>
 <rect class="track" x="654" y="200" width="11" height="11" rx="2"><title>#546 no source: 0 / 6</title></rect>
-<rect class="track" x="668" y="200" width="11" height="11" rx="2"><title>#547 no source: 0 / 5</title></rect>
+<rect class="done" x="668" y="200" width="11" height="11" rx="2"><title>#547 no source: 5 / 5</title></rect>
 <rect class="track" x="682" y="200" width="11" height="11" rx="2"><title>#548 no source: 0 / 8</title></rect>
 <rect class="track" x="696" y="200" width="11" height="11" rx="2"><title>#549 no source: 0 / 14</title></rect>
 <rect class="track" x="710" y="200" width="11" height="11" rx="2"><title>#550 no source: 0 / 5</title></rect>
@@ -1322,5 +1322,5 @@
 <rect class="done" x="400" y="3434" width="290.0" height="10" rx="5"/>
 <text x="776" y="3443" font-size="13" text-anchor="end">2 / 2</text>
 <text class="muted" x="68" y="3470" font-size="13">432 objects without source</text>
-<text class="muted" x="776" y="3470" font-size="13" text-anchor="end">0 / 6,559</text>
+<text class="muted" x="776" y="3470" font-size="13" text-anchor="end">5 / 6,559</text>
 </svg>
