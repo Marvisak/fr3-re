@@ -6379,8 +6379,8 @@ address,size,name,status,score
 0x0051dd30,66,FUN_0051dd30,todo,
 0x0051ddb0,120,FUN_0051ddb0,todo,
 0x0051de30,46,FUN_0051de30,todo,
-0x0051de60,75,func_51de60,nonmatching,100.00
-0x0051deb0,70,func_51deb0,nonmatching,100.00
+0x0051de60,75,func_51de60,matching,100.00
+0x0051deb0,70,func_51deb0,matching,100.00
 0x0051df00,1882,func_51df00,todo,
 0x0051e660,42,func_51e660,todo,
 0x0051e690,45,FUN_0051e690,todo,
