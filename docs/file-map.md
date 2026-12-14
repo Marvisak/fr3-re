@@ -508,7 +508,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 497 | `4f5bb0-4f658e` | 13 |  | ? |  |
 | 498 | `4f6590-4f69b9` | 7 |  | ? |  |
 | 499 | `4f69c0-4f74b1` | 32 |  | ? |  |
-| 500 | `4f74c0-4f7904` | 15 |  | \fr3\source\fader\fader.c |  |
+| 500 | `4f74c0-4f7904` | 15 | 15 | \fr3\source\fader\fader.c | fr3/source/fader/fader.c |
 | 501 | `4f7910-4f7a3a` | 11 |  | ? |  |
 | 502 | `4f7a40-4f7a96` | 6 |  | ? |  |
 | 503 | `4f7aa0-4f7c8e` | 4 |  | ? |  |

@@ -218,5 +218,10 @@ Worked:
 - A call written in both branches (`if (a) { ...; f(); } else { ...; f(); }`) matched where one call after the
   `if` didn't: Watcom tail-merges the copies itself, the source didn't.
 
+- **Inline `fcos`/`fsin` mean `#pragma intrinsic(cos)`** (what Watcom's math.h does); without it Watcom calls `cos`
+  and the function gets an EBP frame. `((float)cos(x) + 1.0f) * 0.5f` keeps the constants `float` (`fmul dword`);
+  without the cast the expression is double and 0.5 becomes a qword constant (fader.c).
+- Game code (`\fr3\source\...`) lives under `src/fr3/source/`; FR2's stabs usually have the struct and enum too.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
