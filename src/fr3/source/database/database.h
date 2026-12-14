@@ -23,7 +23,7 @@ extern int safe_sprintf(char *dst, int size, const char *fmt, ...);
 extern char *safe_strcpy(char *dst, int size, const char *src);
 
 /* lookups in db_track.c and db_car.c; names unknown yet */
-extern int func_5234d0(char *name);
+extern struct DATABASE_TRACK_STRUCT *get_database_track_data(char *name);
 extern int func_51f8a0(char *name);
 
 #endif

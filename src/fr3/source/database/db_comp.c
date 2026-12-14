@@ -101,7 +101,7 @@ void initialise_competition_database(void)
 				break;
 			case FILE_TAG_TRACK:
 				get_next_file_string(file_ptr, buffer, 256);
-				current_competition->tracks[number_of_tracks] = func_5234d0(buffer);
+				current_competition->tracks[number_of_tracks] = (int)get_database_track_data(buffer);
 				get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 				current_competition->track_laps[number_of_tracks] = get_next_file_int(file_ptr);
 				get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
