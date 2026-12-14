@@ -552,7 +552,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 541 | `51f090-51fd49` | 13 |  | \fr3\source\database\db_car.c |  |
 | 542 | `51fd50-5200a8` | 5 | 5 | \fr3\source\database\db_comp.c |  |
 | 543 | `5200b0-520925` | 11 |  | \fr3\source\database\db_crsnd.c |  |
-| 544 | `520930-520e17` | 11 |  | \fr3\source\database\db_ctrl.c |  |
+| 544 | `520930-520e17` | 11 | 11 | \fr3\source\database\db_ctrl.c |  |
 | 545 | `520e20-5213d7` | 5 | 5 | \fr3\source\database\db_engin.c |  |
 | 546 | `5213e0-521847` | 6 | 6 | \fr3\source\database\db_game.c |  |
 | 547 | `521850-521b17` | 5 | 5 | \fr3\source\database\db_gearb.c |  |
