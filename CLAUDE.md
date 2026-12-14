@@ -270,5 +270,12 @@ Worked:
 - **Locals that aren't address-taken can be written anywhere** (db_comp.c reset its counters after a call in the
   source, the compiler moved the stores before it). Include such statements in store-order permutations.
 
+- **An empty case shapes the switch's compare tree.** db_track.c's surface reader compared `-13` first (unsigned)
+  and looped back on it: an extra `case FILE_TAG_START: break;` reproduced it, with no other code change.
+- **Where a NULL init is written moves registers for the whole function** (db_track.c `current_track = NULL;` before
+  the file load swapped ECX/EDI back everywhere). Sweep its position before declaration orders.
+- After adding source files, run `python tools/filemap_ranges.py`: it fills file-map.md's Source column (the
+  pre-commit progress run only updates the counts).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
