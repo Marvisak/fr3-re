@@ -491,7 +491,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 480 | `4efc40-4efeb3` | 10 |  | ? |  |
 | 481 | `4efec0-4efec1` | 1 | 1 | ? | unnamed/obj479.c |
 | 482 | `4efed0-4efeeb` | 2 | 2 | ? | unnamed/tk_updt.c |
-| 483 | `4efef0-4f05e7` | 25 | 24 | \fr3\source\entity\gameplay\gameplay.c | fr3/source/entity/gameplay/gameplay.c |
+| 483 | `4efef0-4f05e7` | 25 | 25 | \fr3\source\entity\gameplay\gameplay.c | fr3/source/entity/gameplay/gameplay.c |
 | 484 | `4f05f0-4f064b` | 2 | 2 | ? | unnamed/gp_creat.c |
 | 485 | `4f0650-4f06d8` | 4 | 4 | ? | unnamed/gp_dstry.c |
 | 486 | `4f06e0-4f06f4` | 1 | 1 | ? | unnamed/gp_funcs.c |

@@ -7,7 +7,6 @@
 
 #define ENTITY_TYPE_GAMEPLAY 7
 #define MAX_GAMEPLAY_MESSAGES 50
-#define MESSAGE_TYPE_GAMEPLAY_END_RACE 5
 #define GAMEFLOW_STATE_6 6
 
 typedef struct ENTITY
@@ -21,9 +20,27 @@ typedef void (*GAMEPLAY_FUNCTION_WITH_SENDER)(ENTITY *sender);
 typedef void (*GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET)(ENTITY *sender, ENTITY *target);
 typedef void (*GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET_AND_FORCE)(ENTITY *sender, ENTITY *target, float force);
 
+typedef enum MESSAGE_TYPES
+{
+	MESSAGE_TYPE_ALL,
+	MESSAGE_TYPE_LINK_CHILD,
+	MESSAGE_TYPE_LINK_PARENT,
+	MESSAGE_TYPE_UNLINK_CHILD,
+	MESSAGE_TYPE_UNLINK_PARENT,
+	MESSAGE_TYPE_GAMEPLAY_END_RACE,
+	MESSAGE_TYPE_GAMEPLAY_PAUSE_RACE,
+	MESSAGE_TYPE_GAMEPLAY_PER_LAP,
+	MESSAGE_TYPE_GAMEPLAY_PER_CHECKPOINT,
+	MESSAGE_TYPE_GAMEPLAY_PER_CAR_COLLISION,
+	MESSAGE_TYPE_GAMEPLAY_PER_OBSTACLE_COLLISION,
+	MESSAGE_TYPE_GAMEPLAY_DRAFTING,
+	MESSAGE_TYPE_GAMEPLAY_PER_FRAME,
+	NUM_MESSAGE_TYPES
+} message_types;
+
 typedef struct GAMEPLAY_MESSAGE
 {
-	int message;
+	message_types message;
 	ENTITY *sender;
 	ENTITY *target;
 	float force;
@@ -188,7 +205,7 @@ void deinitialise_gameplay_system(void)
 }
 
 // FUNCTION: 0x4f00e0
-void add_to_gameplay_message_list(int message_type, ENTITY *sender, ENTITY *target, float force)
+void add_to_gameplay_message_list(message_types message_type, ENTITY *sender, ENTITY *target, float force)
 {
 	ENTITY *gameplay_en;
 	GAMEPLAY *raw;
@@ -200,7 +217,8 @@ void add_to_gameplay_message_list(int message_type, ENTITY *sender, ENTITY *targ
 	raw->gameplay_message_list[gameplay_message_list_counter].message = message_type;
 	raw->gameplay_message_list[gameplay_message_list_counter].sender = sender;
 	raw->gameplay_message_list[gameplay_message_list_counter].target = target;
-	raw->gameplay_message_list[gameplay_message_list_counter].force = force;
+	/* copied as an int: a plain float store lets Watcom spill message_type instead of target */
+	*(int *)&raw->gameplay_message_list[gameplay_message_list_counter].force = *(int *)&force;
 	gameplay_message_list_counter = ((GAMEPLAY *)gameplay_en->data)->gameplay_message_list_counter + 1;
 	if (gameplay_message_list_counter < 0)
 		gameplay_message_list_counter = 0;

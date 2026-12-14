@@ -5636,7 +5636,7 @@ address,size,name,status,score
 0x004eff40,6,get_gameplay_entity,matching,100.00
 0x004eff80,264,initialise_gameplay_system,matching,100.00
 0x004f0090,68,deinitialise_gameplay_system,matching,100.00
-0x004f00e0,109,add_to_gameplay_message_list,nonmatching,87.23
+0x004f00e0,109,add_to_gameplay_message_list,matching,100.00
 0x004f0150,225,sort_gameplay_message_list,matching,100.00
 0x004f0240,22,call_gameplay_end_race_function,matching,100.00
 0x004f0290,333,process_gameplay_message_list,matching,100.00

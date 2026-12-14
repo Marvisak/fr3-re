@@ -249,5 +249,9 @@ Worked:
 - **`mov reg, [fn ptr]; test reg; call reg` is a local:** `function = raw->x; if (function) function();` (FR2's
   `function_with_sender` locals); `if (raw->x) raw->x()` compares memory and calls through it.
 
+- **A float copied through an integer register takes a register too.** add_to_gameplay_message_list spilled the wrong
+  parameter until `force` was stored as `*(int *)&dst = *(int *)&force;`. Probe: make the float `double`; if the
+  registers then match, the float copy is what's in the way.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
