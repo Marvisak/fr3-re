@@ -117,6 +117,18 @@ of the size, and extra -o flags (r l l+ c i b m p e u k).
 Also no effect (Dec 14): the gameplay.c trick of type-punned copies (`*(int *)&` / `*(char *)&`) on every field store,
 casts on the byte stores, `*(int *)&system_linked_lists` in the test, `return system_linked_lists`.
 
+## initialise_track_database (0x523150, src/fr3/source/database/db_track.c)
+
+12 bytes off, all in the FILE_TAG_TRACK case. The original stores `prev_list_element = new_element` after the
+`get_next_file_string` call (`mov [ebp-0x20],ecx` between loading `index` for track_id and the in_use store),
+with new_element in ECX and current_track in EDI. Writing the assignment after the call flips those two registers
+for the whole function (136 bytes); writing it before the call (current source) gets every register right but
+leaves the store before the call. Fixed on the way: `current_track = NULL;` must come before the file load (after
+`prev_list_element = NULL;`), and the three difficulty zeros go [2], [0], [1]. Ruled out: declaration order (all
+24), FR2's function-scope `tag`/`name`/`wname`/`new_element`, function-scope `i`/`difficulty`, case order (TRACK
+first/last), `for (;;)`, memset/NULL order, `track_id = index++`, every order of the four statements after the
+string read, current_track assigned after the read or via `((DATABASE_TRACK *)(new_element + 1))->name`.
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |
