@@ -10,7 +10,7 @@ extern void func_4edd50(ENTITY *en, int k, void *v, int x);
 extern void *get_world_entity(void);
 
 // FUNCTION: 0x4d1ea0
-void func_4d1ea0(ENTITY *en)
+void initialise_update_entity(ENTITY *en)
 {
 	func_4ee3c0(0);
 	memset((char *)en->data + 0x14, 0, 0x4);

@@ -6,7 +6,7 @@
 typedef struct { int type; void *data; } ENTITY;
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
 extern ENTITY *create_entity(int type, ...);
-extern void (*destroy_entity_functions[])(ENTITY *en);
+extern void (*destroy_entity_family_functions[])(ENTITY *en);
 extern ENTITY *timer_entity;
 void set_timer_entity(ENTITY *en);
 extern void func_4eadb0(void);
@@ -26,7 +26,7 @@ ENTITY *create_timer_entity(void)
 // FUNCTION: 0x4eefb0
 void destroy_timer_entity(void)
 {
-	destroy_entity_functions[timer_entity->type](timer_entity);
+	destroy_entity_family_functions[timer_entity->type](timer_entity);
 	func_4eae80();
 	set_timer_entity(NULL);
 }

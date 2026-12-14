@@ -4,18 +4,18 @@
 #define NULL ((void *)0)
 
 extern void func_4ee550(void);
+extern void func_4ee420(void);
 extern void initialise_entity_functions(void);
-extern void func_4eda70(void);
 extern void func_4ee920(void);
 extern void func_4edb10(void);
 extern void initialise_entity_message_responses(void);
 extern void func_4ee580(void);
+extern void func_4ee430(void);
+extern void func_4ee440(void);
 extern void reinitialise_entity_functions(void);
-extern void deinitialise_entity_functions(void);
-extern void func_4edaf0(void);
 extern void reinitialise_entity_message_responses(void);
 extern void func_4ee590(void);
-extern void func_4edb00(void);
+extern void deinitialise_entity_functions(void);
 extern void func_4ee970(void);
 extern void func_4edb60(void);
 extern void deinitialise_entity_message_responses(void);
@@ -24,8 +24,8 @@ extern void deinitialise_entity_message_responses(void);
 void initialise_entity_system(void)
 {
 	func_4ee550();
+	func_4ee420();
 	initialise_entity_functions();
-	func_4eda70();
 	func_4ee920();
 	func_4edb10();
 	initialise_entity_message_responses();
@@ -35,8 +35,8 @@ void initialise_entity_system(void)
 void reinitialise_entity_system(void)
 {
 	func_4ee580();
+	func_4ee430();
 	reinitialise_entity_functions();
-	func_4edaf0();
 	reinitialise_entity_message_responses();
 }
 
@@ -44,8 +44,8 @@ void reinitialise_entity_system(void)
 void deinitialise_entity_system(void)
 {
 	func_4ee590();
+	func_4ee440();
 	deinitialise_entity_functions();
-	func_4edb00();
 	func_4ee970();
 	func_4edb60();
 	deinitialise_entity_message_responses();

@@ -116,8 +116,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 105 | `434510-435795` | 15 |  | \modules5\3d\3djoint.c |  |
 | 106 | `4357a0-435e67` | 18 |  | ? |  |
 | 107 | `435e70-4360d6` | 8 |  | ? |  |
-| 108 | `4360e0-43618e` | 5 |  | ? |  |
-| 109 | `436190-436196` | 1 | 1 | ? | unnamed/obj109.c |
+| 108 | `4360e0-436114` | 4 | 4 | ? | unnamed/at4360e0.c |
+| 109 | `436120-436196` | 3 | 3 | ? | unnamed/at436120.c, unnamed/obj109.c |
 | 110 | `4361a0-436f5f` | 21 |  | ? |  |
 | 111 | `436f60-437193` | 11 |  | \modules5\3d\3drelist.c |  |
 | 112 | `4371a0-437258` | 1 |  | ? |  |
@@ -191,7 +191,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 180 | `481000-48105d` | 3 | 3 | ? | unnamed/obj179.c |
 | 181 | `481060-48124d` | 3 |  | ? |  |
 | 182 | `481250-481a7d` | 24 |  | ? |  |
-| 183 | `481a80-481b31` | 3 |  | ? |  |
+| 183 | `481a80-481b31` | 3 | 3 | ? | unnamed/at481a80.c |
 | 184 | `481b40-481f3c` | 21 |  | ? |  |
 | 185 | `481f40-481f68` | 2 | 2 | ? | unnamed/obj184.c |
 | 186 | `481f70-4820ce` | 11 |  | ? |  |
@@ -237,7 +237,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 226 | `48bf10-48c046` | 2 |  | ? |  |
 | 227 | `48c050-48c0fc` | 2 |  | ? |  |
 | 228 | `48c100-48c21c` | 2 |  | ? |  |
-| 229 | `48c220-48c2b9` | 5 |  | ? |  |
+| 229 | `48c220-48c2b9` | 5 | 5 | ? | unnamed/at48c220.c |
 | 230 | `48c2c0-48c39b` | 4 |  | ? |  |
 | 231 | `48c3a0-48c3cd` | 1 | 1 | ? | unnamed/obj230.c |
 | 232 | `48c3d0-48d0d7` | 58 |  | ? |  |
@@ -267,7 +267,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 256 | `498c40-499d5d` | 22 |  | \fr3\source\unlock\reward.c |  |
 | 257 | `499d60-499ee5` | 9 |  | ? |  |
 | 258 | `499ef0-49a436` | 7 |  | \fr3\source\game\gf_atr.c |  |
-| 259 | `49a440-49a4fd` | 7 |  | ? |  |
+| 259 | `49a440-49a4fd` | 7 | 7 | ? | unnamed/at49a440.c |
 | 260 | `49a500-49c4e2` | 26 |  | \fr3\source\game\gameloop.c + \fr3\source\game\gf_manag.c |  |
 | 261 | `49c4f0-49ed91` | 106 |  | \fr3\source\game\gf_intrp.c |  |
 | 262 | `49eda0-49f5b6` | 22 |  | \fr3\source\game\gf_extrn.c |  |
@@ -335,8 +335,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 324 | `4d0120-4d138f` | 22 |  | \fr3\source\ui\ui_scrns\ui_drrat.c |  |
 | 325 | `4d1390-4d169d` | 8 |  | ? |  |
 | 326 | `4d16a0-4d1d21` | 11 |  | \fr3\source\parser\parser.c |  |
-| 327 | `4d1d30-4d1ddb` | 3 |  | ? |  |
-| 328 | `4d1de0-4d1e71` | 3 |  | ? |  |
+| 327 | `4d1d30-4d1ddb` | 3 | 3 | ? | unnamed/up_creat.c |
+| 328 | `4d1de0-4d1e71` | 3 | 3 | ? | unnamed/up_dstry.c |
 | 329 | `4d1e80-4d1e9a` | 1 | 1 | ? | unnamed/obj328.c |
 | 330 | `4d1ea0-4d1eed` | 1 | 1 | ? | unnamed/obj329.c |
 | 331 | `4d1ef0-4d2108` | 11 |  | ? |  |
@@ -344,7 +344,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 333 | `4d2180-4d21f6` | 2 |  | ? |  |
 | 334 | `4d2200-4d2213` | 2 | 2 | ? | unnamed/obj333.c |
 | 335 | `4d2220-4d228b` | 2 | 2 | ? | unnamed/wo_creat.c |
-| 336 | `4d2290-4d2351` | 3 |  | ? |  |
+| 336 | `4d2290-4d2351` | 3 | 3 | ? | unnamed/wo_dstry.c |
 | 337 | `4d2360-4d236f` | 1 | 1 | ? | unnamed/wo_funcs.c |
 | 338 | `4d2370-4d24aa` | 2 |  | \fr3\source\entity\general\world\wo_init.c |  |
 | 339 | `4d24b0-4d25ee` | 4 |  | ? |  |
@@ -355,7 +355,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 344 | `4d2800-4d2801` | 1 | 1 | ? | unnamed/obj343.c |
 | 345 | `4d2810-4d29ff` | 1 |  | ? |  |
 | 346 | `4d2a00-4d2beb` | 6 |  | ? |  |
-| 347 | `4d2bf0-4d2cb8` | 4 |  | ? |  |
+| 347 | `4d2bf0-4d2cb8` | 4 | 4 | ? | unnamed/ca_dstry.c |
 | 348 | `4d2cc0-4d2cde` | 1 | 1 | ? | unnamed/ca_funcs.c |
 | 349 | `4d2ce0-4d2ce3` | 1 | 1 | ? | unnamed/obj348.c |
 | 350 | `4d2cf0-4d3777` | 29 |  | ? |  |
@@ -365,8 +365,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 354 | `4d3f00-4d4044` | 4 |  | ? |  |
 | 355 | `4d4050-4d4d0b` | 18 |  | ? |  |
 | 356 | `4d4d10-4d62b1` | 25 |  | \fr3\source\entity\mobile\camera\camera.c |  |
-| 357 | `4d62c0-4d638b` | 4 |  | ? |  |
-| 358 | `4d6390-4d6428` | 4 |  | ? |  |
+| 357 | `4d62c0-4d638b` | 4 | 3 | ? |  |
+| 358 | `4d6390-4d6428` | 4 | 4 | ? | unnamed/mo_dstry.c |
 | 359 | `4d6430-4d644e` | 1 | 1 | ? | unnamed/mo_funcs.c |
 | 360 | `4d6450-4d6e5c` | 24 |  | ? |  |
 | 361 | `4d6e60-4d7481` | 19 |  | \fr3\source\entity\mobile\mounting\mo_load.c |  |
@@ -422,7 +422,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 411 | `4e5820-4e5c8b` | 12 |  | ? |  |
 | 412 | `4e5c90-4e6181` | 14 |  | \fr3\source\entity\people\director\director.c |  |
 | 413 | `4e6190-4e61fb` | 2 | 2 | ? | unnamed/dr_creat.c |
-| 414 | `4e6200-4e6288` | 4 |  | ? |  |
+| 414 | `4e6200-4e6288` | 4 | 4 | ? | unnamed/dr_dstry.c |
 | 415 | `4e6290-4e6409` | 4 |  | ? |  |
 | 416 | `4e6410-4e647a` | 1 |  | ? |  |
 | 417 | `4e6480-4e6754` | 11 |  | ? |  |
@@ -459,18 +459,18 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 448 | `4ed6c0-4ed779` | 3 |  | \fr3\source\entity\system\en_funcs\en_creat.c |  |
 | 449 | `4ed780-4ed8d6` | 6 |  | ? |  |
 | 450 | `4ed8e0-4eda6e` | 7 |  | ? |  |
-| 451 | `4eda70-4edb01` | 3 |  | ? |  |
+| 451 | `4eda70-4edb01` | 3 | 3 | ? | unnamed/en_funcs.c |
 | 452 | `4edb10-4ee3d6` | 24 |  | \fr3\source\entity\system\en_funcs\en_list.c |  |
 | 453 | `4ee3e0-4ee408` | 2 | 2 | ? | unnamed/obj452.c |
 | 454 | `4ee410-4ee41c` | 1 | 1 | ? | unnamed/obj453.c |
-| 455 | `4ee420-4ee441` | 3 | 3 | ? | unnamed/en_funcs.c |
+| 455 | `4ee420-4ee441` | 3 | 3 | ? | unnamed/obj454.c |
 | 456 | `4ee450-4ee674` | 8 |  | \fr3\source\entity\system\en_main\en_heap.c |  |
 | 457 | `4ee680-4ee6de` | 3 | 3 | ? | unnamed/en_main.c |
 | 458 | `4ee6e0-4ee91e` | 7 |  | ? |  |
 | 459 | `4ee920-4ee988` | 2 |  | ? |  |
 | 460 | `4ee990-4ee9e3` | 1 |  | ? |  |
 | 461 | `4ee9f0-4eea5b` | 2 | 2 | ? | unnamed/tm_creat.c |
-| 462 | `4eea60-4eeb18` | 4 |  | ? |  |
+| 462 | `4eea60-4eeb18` | 4 | 4 | ? | unnamed/tm_dstry.c |
 | 463 | `4eeb20-4eeb72` | 4 | 4 | ? | unnamed/tm_funcs.c |
 | 464 | `4eeb80-4eeb94` | 1 | 1 | ? | unnamed/tm_funcs.c |
 | 465 | `4eeba0-4eec0c` | 1 | 1 | ? | unnamed/tm_init.c |
@@ -493,7 +493,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 482 | `4efed0-4efeeb` | 2 | 2 | ? | unnamed/obj480.c |
 | 483 | `4efef0-4f05e7` | 25 |  | \fr3\source\entity\gameplay\gameplay.c |  |
 | 484 | `4f05f0-4f064b` | 2 | 2 | ? | unnamed/gp_creat.c |
-| 485 | `4f0650-4f06d8` | 4 |  | ? |  |
+| 485 | `4f0650-4f06d8` | 4 | 4 | ? | unnamed/gp_dstry.c |
 | 486 | `4f06e0-4f06f4` | 1 | 1 | ? | unnamed/gp_funcs.c |
 | 487 | `4f0700-4f0757` | 1 | 1 | ? | unnamed/gp_init.c |
 | 488 | `4f0760-4f0973` | 8 |  | ? |  |
@@ -512,7 +512,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 501 | `4f69c0-4f74b1` | 32 |  | ? |  |
 | 502 | `4f74c0-4f7904` | 15 | 15 | \fr3\source\fader\fader.c | fr3/source/fader/fader.c |
 | 503 | `4f7910-4f7a3a` | 11 |  | ? |  |
-| 504 | `4f7a40-4f7a96` | 6 |  | ? |  |
+| 504 | `4f7a40-4f7a96` | 6 | 6 | ? | unnamed/at4f7a40.c |
 | 505 | `4f7aa0-4f7c8e` | 4 |  | ? |  |
 | 506 | `4f7c90-4f7ff8` | 11 |  | ? |  |
 | 507 | `4f8000-4f805c` | 3 | 3 | ? | unnamed/obj505.c |
@@ -536,17 +536,17 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 525 | `5179c0-51a193` | 26 |  | \fr3\source\app3d\wheeleff.c |  |
 | 526 | `51a1a0-51a6bd` | 2 |  | \fr3\source\app3d\efftex.c |  |
 | 527 | `51a6c0-51a817` | 10 |  | ? |  |
-| 528 | `51a820-51a916` | 13 |  | ? |  |
+| 528 | `51a820-51a916` | 13 | 13 | ? | unnamed/at51a820.c |
 | 529 | `51a920-51c6e8` | 22 |  | ? |  |
 | 530 | `51c6f0-51c7e9` | 1 |  | ? |  |
 | 531 | `51c7f0-51c9c7` | 6 |  | ? |  |
 | 532 | `51c9d0-51c9d1` | 1 | 1 | ? | unnamed/obj530.c |
 | 533 | `51c9e0-51cc02` | 2 |  | ? |  |
 | 534 | `51cc10-51ce16` | 4 |  | ? |  |
-| 535 | `51ce20-51cf16` | 5 |  | ? |  |
+| 535 | `51ce20-51cf16` | 5 | 2 | ? |  |
 | 536 | `51cf20-51d6ea` | 31 |  | \fr3\source\appsound\snd_init.c |  |
 | 537 | `51d6f0-51de5e` | 21 |  | \fr3\source\appsound\as_spch.c |  |
-| 538 | `51de60-51def6` | 2 |  | ? |  |
+| 538 | `51de60-51def6` | 2 | 2 | ? | unnamed/at51de60.c |
 | 539 | `51df00-51ee45` | 14 |  | \fr3\source\database\db_body.c |  |
 | 540 | `51ee50-51f087` | 5 |  | \fr3\source\database\db_brake.c |  |
 | 541 | `51f090-51fd49` | 13 |  | \fr3\source\database\db_car.c |  |

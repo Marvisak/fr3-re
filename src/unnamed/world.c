@@ -6,7 +6,7 @@
 typedef struct { int type; void *data; } ENTITY;
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
 extern ENTITY *create_entity(int type, ...);
-extern void (*destroy_entity_functions[])(ENTITY *en);
+extern void (*destroy_entity_family_functions[])(ENTITY *en);
 extern ENTITY *world_entity;
 void set_world_entity(ENTITY *en);
 
@@ -19,7 +19,7 @@ void create_world_entity(void)
 // FUNCTION: 0x4d2620
 void destroy_world_entity(void)
 {
-	destroy_entity_functions[world_entity->type](world_entity);
+	destroy_entity_family_functions[world_entity->type](world_entity);
 	set_world_entity(NULL);
 }
 
