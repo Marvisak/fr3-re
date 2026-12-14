@@ -11,6 +11,7 @@ Build date/time comes from the `__DATE__`/`__TIME__` string inside the exe (UK l
 | --- | --- | --- | --- | --- |
 | **Retail DVD, 2006 re-release (target)** | **Dec 20 2004 15:50:31** | 2004-12-20 15:52:53 | `71bfa8232193fa00e275925f6c32566d` | none |
 | Multi-language ISO, 2006 re-release | Oct 06 2004 17:35:42 | 2004-10-06 16:38:10 | `bc31685b0aced81dc68c23de45036ba6` | none |
+| Steam (files dated Dec 22 2019) | Oct 06 2004 17:35:42 | same file as the ISO | `bc31685b0aced81dc68c23de45036ba6` | none (no Steam stub) |
 | EN NoCD | Oct 06 2004 15:56:54 | 2004-10-06 14:59:16 | `a457c9c6a598ebefc17fd6b878b175e8` | originally **SafeDisc** (unwrapped) |
 | RU disc, Nov 2004 | unknown (encrypted) | 1996-04-14 (fake) | `b0ebc94edc7295c995790669d5256d7a` | **StarForce 3** |
 
@@ -32,6 +33,9 @@ debug symbols (see CLAUDE.md).
 - **NoCD vs multi-language ISO**: same code. Only 228 bytes differ (timestamps, build-time string, zeroed import
   hints, the cracker's tag): a separate link of the same source made ~1h40m earlier, the one that was wrapped in
   SafeDisc for the first 2004 release.
+- **Steam vs multi-language ISO**: `fr3.exe`, `getkey.dll`, `moviesys.dll`, `msvcr70.dll` byte-identical, so no
+  new code. Compared with the target's install it has an `intro_pc.wmv` intro, one `FONTS/` set (no CZECH/RUSSIA
+  folders) and different `LANGUAGE/TLATE_*.DAT` and `CONFIG/str_*.dll` files (not compared with the ISO's data).
 - **Target vs multi-language ISO**: a newer build (2.5 months later), same file size, entry point moved
   (0x132ea2 -> 0x133122), real code changes, plus updated fonts, videos and language files.
 
