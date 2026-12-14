@@ -365,7 +365,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 354 | `4d3f00-4d4044` | 4 |  | ? |  |
 | 355 | `4d4050-4d4d0b` | 18 |  | ? |  |
 | 356 | `4d4d10-4d62b1` | 25 |  | \fr3\source\entity\mobile\camera\camera.c |  |
-| 357 | `4d62c0-4d638b` | 4 | 3 | ? |  |
+| 357 | `4d62c0-4d638b` | 4 |  | ? |  |
 | 358 | `4d6390-4d6428` | 4 | 4 | ? | unnamed/mo_dstry.c |
 | 359 | `4d6430-4d644e` | 1 | 1 | ? | unnamed/mo_funcs.c |
 | 360 | `4d6450-4d6e5c` | 24 |  | ? |  |
@@ -438,7 +438,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 427 | `4eb290-4eb2ba` | 1 | 1 | ? | unnamed/t11_init.c |
 | 428 | `4eb2c0-4eb368` | 4 |  | ? |  |
 | 429 | `4eb370-4eb424` | 5 |  | ? |  |
-| 430 | `4eb430-4eb48b` | 2 | 1 | ? |  |
+| 430 | `4eb430-4eb48b` | 2 |  | ? |  |
 | 431 | `4eb490-4eb598` | 4 |  | ? |  |
 | 432 | `4eb5a0-4ebecb` | 26 |  | ? |  |
 | 433 | `4ebed0-4ebf2c` | 2 |  | ? |  |
@@ -543,7 +543,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 532 | `51c9d0-51c9d1` | 1 | 1 | ? | unnamed/obj530.c |
 | 533 | `51c9e0-51cc02` | 2 |  | ? |  |
 | 534 | `51cc10-51ce16` | 4 |  | ? |  |
-| 535 | `51ce20-51cf16` | 5 | 2 | ? |  |
+| 535 | `51ce20-51cf16` | 5 |  | ? |  |
 | 536 | `51cf20-51d6ea` | 31 |  | \fr3\source\appsound\snd_init.c |  |
 | 537 | `51d6f0-51de5e` | 21 |  | \fr3\source\appsound\as_spch.c |  |
 | 538 | `51de60-51def6` | 2 | 2 | ? | unnamed/at51de60.c |

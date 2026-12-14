@@ -386,6 +386,12 @@ def main():
         print(f'{src.relative_to(ROOT)}: {len(addrs)} functions, _TEXT 0x{addrs[0]:x}-0x{addrs[0] + len(code):x}, '
               f'{len(relocs)} relocations, {len(reloc_errors)} wrong')
 
+    # A function whose source was deleted is todo again; otherwise its old status skews progress.
+    marked = {int(a, 16) for marks in marks_by_file.values() for a, _ in marks}
+    for r in rows:
+        if r['status'] in ('matching', 'nonmatching') and int(r['address'], 16) not in marked:
+            r['status'], r['score'] = 'todo', ''
+
     # Names learned for functions nobody has decompiled yet go into the function list too.
     for name, a in syms.addr.items():
         r = by_addr.get(a)
