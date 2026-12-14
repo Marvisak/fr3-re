@@ -48,7 +48,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 37 | `40ca50-40ca93` | 1 | 1 | ? | unnamed/dxerror.c |
 | 38 | `40caa0-40dc57` | 6 | 6 | ? | unnamed/getdxver.c |
 | 39 | `40dc60-40de86` | 13 | 13 | ? | unnamed/transit.c |
-| 40 | `40de90-40e8f7` | 28 |  | \modules5\graphics\fontsys.c |  |
+| 40 | `40de90-40e8f7` | 28 | 28 | \modules5\graphics\fontsys.c | modules5/graphics/fontsys.c |
 | 41 | `40e900-40ed1b` | 2 |  | ? |  |
 | 42 | `40ed20-40f0a2` | 7 |  | ? |  |
 | 43 | `40f0b0-40f34a` | 6 |  | ? |  |
@@ -548,15 +548,15 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 537 | `51d6f0-51de5e` | 21 |  | \fr3\source\appsound\as_spch.c |  |
 | 538 | `51de60-51def6` | 2 | 2 | ? | unnamed/at51de60.c |
 | 539 | `51df00-51ee45` | 14 |  | \fr3\source\database\db_body.c |  |
-| 540 | `51ee50-51f087` | 5 | 5 | \fr3\source\database\db_brake.c |  |
+| 540 | `51ee50-51f087` | 5 | 5 | \fr3\source\database\db_brake.c | fr3/source/database/db_brake.c |
 | 541 | `51f090-51fd49` | 13 |  | \fr3\source\database\db_car.c |  |
-| 542 | `51fd50-5200a8` | 5 | 5 | \fr3\source\database\db_comp.c |  |
+| 542 | `51fd50-5200a8` | 5 | 5 | \fr3\source\database\db_comp.c | fr3/source/database/db_comp.c |
 | 543 | `5200b0-520925` | 11 |  | \fr3\source\database\db_crsnd.c |  |
 | 544 | `520930-520e17` | 11 |  | \fr3\source\database\db_ctrl.c |  |
-| 545 | `520e20-5213d7` | 5 | 5 | \fr3\source\database\db_engin.c |  |
-| 546 | `5213e0-521847` | 6 | 6 | \fr3\source\database\db_game.c |  |
-| 547 | `521850-521b17` | 5 | 5 | \fr3\source\database\db_gearb.c |  |
-| 548 | `521b20-521e46` | 8 | 8 | \fr3\source\database\db_mat.c |  |
+| 545 | `520e20-5213d7` | 5 | 5 | \fr3\source\database\db_engin.c | fr3/source/database/db_engin.c |
+| 546 | `5213e0-521847` | 6 | 6 | \fr3\source\database\db_game.c | fr3/source/database/db_game.c |
+| 547 | `521850-521b17` | 5 | 5 | \fr3\source\database\db_gearb.c | fr3/source/database/db_gearb.c |
+| 548 | `521b20-521e46` | 8 | 8 | \fr3\source\database\db_mat.c | fr3/source/database/db_mat.c |
 | 549 | `521e50-522757` | 14 |  | \fr3\source\database\db_tyre.c |  |
 | 550 | `522760-523147` | 5 |  | \fr3\source\database\db_setup.c |  |
 | 551 | `523150-523979` | 18 |  | \fr3\source\database\db_track.c |  |

@@ -270,5 +270,17 @@ Worked:
 - **Locals that aren't address-taken can be written anywhere** (db_comp.c reset its counters after a call in the
   source, the compiler moved the stores before it). Include such statements in store-order permutations.
 
+- **A float function's NULL early-out is `if (!p) return 0;`** when the NULL path jumps straight into the return
+  conversion (`mov [tmp],eax; fld [tmp]`) with EAX known to be 0; `length = 0; if (p) {...} return length;` stores
+  the 0 before the test instead (fontsys.c, twice).
+- **A hoisted loop invariant in the wrong slot:** write it as a named local inside the loop (`centre_x = x1 +
+  (x2 - x1) * 0.5f;`); the compiler's own hoisted temp is created at another point and lands elsewhere.
+- A float call result stored to a slot nothing reads (`fstp [ebp-x]`, not `fstp st(0)`) is an assignment to an
+  unused local.
+- `ok = f(); n = 0; while (ok) { n++; ok = f(); }` and `if (f()) do n++; while (f());` place CSE copies of a
+  repeated argument differently (the first keeps the copy on both paths, so a later `f(..., x2 - x1, ...)` reuses it).
+- When our function's length differs, byte scores are noise: `trysrc.py` also prints differing instructions
+  (difflib over the instruction lists, our extent from the object's symbols). Rank variants by that.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
