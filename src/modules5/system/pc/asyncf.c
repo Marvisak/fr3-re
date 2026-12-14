@@ -5,15 +5,11 @@
 
 #include <string.h>
 #include "../memalloc.h"
+#include "../mfile.h"
+#include <debug.h>
 
 #define MAX_ASYNCHRONOUS_FILES 32
 #define ASYNCHRONOUS_FILE_DELAY 0
-
-typedef struct {
-    int file_start;
-    int file_current;
-    int length;
-} MEMORY_FILE;
 
 typedef struct ASYNC_FILE {
     char filename[256];
@@ -30,8 +26,6 @@ typedef struct ASYNC_FILE {
     struct ASYNC_FILE *pred;
 } async_file;
 
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 extern void safe_strcpy(char *dst, int size, const char *src);
 extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int alignment);
 extern int file_size(const char *filename);

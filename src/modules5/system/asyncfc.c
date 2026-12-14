@@ -1,6 +1,8 @@
 /* \modules5\system\asyncfc.c - asynchronous file update callbacks (platform independent part).
    Original range 0x401010-0x401177. Function names are ours; the original's are unknown. */
 
+#include <debug.h>
+
 #define NULL ((void *)0)
 #define MAX_ASYNCHRONOUS_FILE_UPDATES 16
 
@@ -11,8 +13,6 @@ typedef struct {
     void *data;
 } ASYNC_UPDATE;
 
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 #define ERROR(msg) { set_error_location(__FILE__, __LINE__, 0); error_printf(msg); }
 
 static ASYNC_UPDATE asynchronous_file_updates[MAX_ASYNCHRONOUS_FILE_UPDATES];
@@ -58,7 +58,8 @@ void remove_asynchronous_file_update(ASYNC_UPDATE_FUNCTION fn)
     int i;
     int removed;
 
-    for (i = 0, removed = 0; i < MAX_ASYNCHRONOUS_FILE_UPDATES; i++) {
+    removed = 0;
+    for (i = 0; i < MAX_ASYNCHRONOUS_FILE_UPDATES; i++) {
         if (asynchronous_file_updates[i].fn == fn) {
             asynchronous_file_updates[i].fn = NULL;
             asynchronous_file_updates[i].data = NULL;

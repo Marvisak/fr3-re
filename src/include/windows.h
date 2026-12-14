@@ -36,6 +36,8 @@ typedef LRESULT (CALLBACK *WNDPROC)(HWND, UINT, WPARAM, LPARAM);
 typedef DWORD (WINAPI *LPTHREAD_START_ROUTINE)(LPVOID);
 
 #define LOWORD(l) ((WORD)(l))
+#define HIWORD(l) ((WORD)(((DWORD)(l) >> 16) & 0xFFFF))
+#define MAKELONG(a, b) ((LONG)(((WORD)(a)) | ((DWORD)((WORD)(b))) << 16))
 #define MAKEINTRESOURCE(i) ((LPSTR)((DWORD)((WORD)(i))))
 
 typedef struct { LONG left, top, right, bottom; } RECT;
@@ -91,6 +93,7 @@ typedef LONG (WINAPI *LPTOP_LEVEL_EXCEPTION_FILTER)(EXCEPTION_POINTERS *);
 #define WM_QUIT 0x0012
 #define WM_ACTIVATEAPP 0x001C
 #define WM_SETCURSOR 0x0020
+#define WM_TIMER 0x0113
 #define WM_SYSCOMMAND 0x0112
 #define WM_USER 0x0400
 #define MM_MCINOTIFY 0x03B9
@@ -124,6 +127,13 @@ typedef LONG (WINAPI *LPTOP_LEVEL_EXCEPTION_FILTER)(EXCEPTION_POINTERS *);
 #define FILE_ATTRIBUTE_HIDDEN    0x02
 #define FILE_ATTRIBUTE_SYSTEM    0x04
 #define FILE_ATTRIBUTE_DIRECTORY 0x10
+#define FILE_ATTRIBUTE_NORMAL    0x80
+#define FILE_ATTRIBUTE_OFFLINE   0x1000
+#define GENERIC_READ 0x80000000
+#define FILE_SHARE_READ 1
+#define OPEN_EXISTING 3
+#define PAGE_READONLY 2
+#define FILE_MAP_READ 4
 typedef struct { DWORD dwLowDateTime; DWORD dwHighDateTime; } FILETIME;
 typedef struct {
     DWORD dwFileAttributes; FILETIME ftCreationTime; FILETIME ftLastAccessTime; FILETIME ftLastWriteTime;

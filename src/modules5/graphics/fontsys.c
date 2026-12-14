@@ -7,6 +7,7 @@
 #include <wchar.h>
 #include "../system/memalloc.h"
 #include "../system/pc/safemem.h"
+#include <debug.h>
 
 typedef wchar_t wchar;
 
@@ -65,8 +66,6 @@ typedef struct
 	KERNING_PAIR *kerning_pairs;
 } font_type;
 
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 extern int get_screen_width(int screen);
 extern int get_screen_height(int screen);
 extern int main_screen;

@@ -1,46 +1,17 @@
 /* \modules5\system\mfile.c - files read whole into memory, then read like a stdio stream.
-   Original range 0x401810-0x401adb. Function names are ours. */
+   Original range 0x401810-0x401adb. Names from FR2's mfile.c. */
 
 #include <string.h>
+#include "../../zlib/zlib.h"
+#include "pc/safemem.h"
+#include "mfile.h"
+#include <debug.h>
 
-typedef struct {
-    unsigned int bits;
-} MEMORY_POOL;
-
-/* FR2's MEMORY_FILE has `unsigned char *file_start, *file_current`; FR3 compares them signed, so ints here. */
-typedef struct MEMORY_FILE {
-    int file_start;
-    int file_current;
-    int length;
-} MEMORY_FILE, memory_file;
-
-/* zlib 1.1.3 as Razorworks modified it (FR2 debug info: Z_STREAM_STRUCT): no zalloc/zfree/opaque, fields reordered. */
-typedef struct Z_STREAM_STRUCT {
-    unsigned char *next_in;
-    unsigned char *next_out;
-    unsigned int avail_in;
-    unsigned int total_in;
-    unsigned int avail_out;
-    unsigned int total_out;
-    char *msg;
-    struct internal_state *state;
-    int data_type;
-    unsigned int adler;
-    unsigned int reserved;
-} z_stream;
-
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 #define ERROR1(msg, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(msg, a); }
 
 extern int file_exists(const char *name);
-extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align);
-extern void safe_free(MEMORY_POOL pool, void *p);
 extern int load_file_to_memory(MEMORY_POOL pool, const char *name, MEMORY_FILE *file, int align, int flags);
 extern int free_file_memory(MEMORY_POOL pool, void *data);
-extern int inflateInit_(z_stream *strm, const char *version, int stream_size);
-extern int inflate(z_stream *strm, int flush);
-extern int inflateEnd(z_stream *strm);
 
 // FUNCTION: 0x401810
 MEMORY_FILE *safe_memory_file_open_aligned(MEMORY_POOL pool, const char *name, int align)
@@ -164,13 +135,13 @@ void *uncompress_preloaded_filedata(MEMORY_POOL pool, int *src, int srcSize, int
     dst = safe_malloc_aligned_memory(pool, size, align);
     src++;
     srcSize -= 4;
-    inflateInit_(&strm, "1.1.3", sizeof(strm));
+    inflateInit(&strm);
     strm.next_out = dst;
     strm.next_in = (unsigned char *)src;
     strm.avail_out = size;
     strm.avail_in = srcSize;
-    inflate(&strm, 0);
-    inflate(&strm, 4);
+    inflate(&strm, Z_NO_FLUSH);
+    inflate(&strm, Z_FINISH);
     inflateEnd(&strm);
     return dst;
 }

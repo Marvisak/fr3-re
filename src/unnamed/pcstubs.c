@@ -47,52 +47,52 @@ int aligned_size(void *p)
 }
 
 // FUNCTION: 0x401210
-void Stub401210(void)
+void func_401210(void)
 {
 }
 
 // FUNCTION: 0x401220
-void Stub401220(void)
+void func_401220(void)
 {
 }
 
 // FUNCTION: 0x401230
-void Stub401230(void)
+void func_401230(void)
 {
 }
 
 // FUNCTION: 0x401240
-int Stub401240(void)
+int func_401240(void)
 {
     return 0;
 }
 
 // FUNCTION: 0x401250
-int Stub401250(void)
+int func_401250(void)
 {
     return -1;
 }
 
 // FUNCTION: 0x401260
-int Stub401260(void)
+int func_401260(void)
 {
     return -1;
 }
 
 // FUNCTION: 0x401270
-int Stub401270(void)
+int func_401270(void)
 {
     return -1;
 }
 
 // FUNCTION: 0x401280
-int Stub401280(void)
+int func_401280(void)
 {
     return -1;
 }
 
 // FUNCTION: 0x401290
-int Stub401290(void)
+int func_401290(void)
 {
     return -1;
 }

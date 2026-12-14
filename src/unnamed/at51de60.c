@@ -1,7 +1,5 @@
 /* calls one function in each database object (db_*.c) in turn. */
 
-#define NULL ((void *)0)
-
 extern void func_51df00(void);
 extern void func_51e660(void);
 extern void initialise_brake_database(void);

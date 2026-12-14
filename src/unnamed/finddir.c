@@ -88,15 +88,16 @@ int find_file_hidden(FIND_FILE *find)
 int file_extension_is(char *name, char *extension)
 {
     char *p;
+    char *c;
 
     p = name;
     while (*p && *p != '.')
         p++;
     if (*p == '.')
         p++;
-    for (name = p; *name; name++)
-        *name = toupper(*name);
-    for (name = extension; *name; name++)
-        *name = toupper(*name);
+    for (c = p; *c; c++)
+        *c = toupper(*c);
+    for (c = extension; *c; c++)
+        *c = toupper(*c);
     return strcmp(p, extension) == 0;
 }

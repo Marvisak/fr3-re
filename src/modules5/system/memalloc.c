@@ -10,7 +10,7 @@
 
 typedef struct {
     MEMORY_POOL handle;
-    int numAllocs;
+    int number_of_allocations;
     unsigned int bytes;
     char name[60];
 } MEMORY_POOL_DETAILS;
@@ -46,10 +46,10 @@ MEMORY_POOL create_memory_pool(const char *name)
     memory_pools[number_of_memory_pools].handle.magic = POOL_MAGIC;
     memory_pools[number_of_memory_pools].handle.index = number_of_memory_pools;
     memory_pools[number_of_memory_pools].handle.tag = POOL_TAG;
-    memory_pools[number_of_memory_pools].numAllocs = 0;
+    memory_pools[number_of_memory_pools].number_of_allocations = 0;
     memory_pools[number_of_memory_pools].handle.child = 0;
     memory_pools[number_of_memory_pools].bytes = 0;
-    memory_pools[number_of_memory_pools].handle.hasChildren = 0;
+    memory_pools[number_of_memory_pools].handle.has_children = 0;
     memory_pools[number_of_memory_pools].handle.parent = 0;
     safe_strcpy(memory_pools[number_of_memory_pools].name, sizeof(memory_pools[number_of_memory_pools].name), name);
     handle = memory_pools[number_of_memory_pools].handle;
@@ -66,14 +66,14 @@ MEMORY_POOL create_memory_sub_pool(MEMORY_POOL parent, const char *name)
     memory_pools[number_of_memory_pools].handle.index = number_of_memory_pools;
     memory_pools[number_of_memory_pools].handle.child = 1;
     memory_pools[number_of_memory_pools].handle.tag = POOL_TAG;
-    memory_pools[number_of_memory_pools].handle.hasChildren = 0;
+    memory_pools[number_of_memory_pools].handle.has_children = 0;
     memory_pools[number_of_memory_pools].handle.parent = parent.index;
-    memory_pools[number_of_memory_pools].numAllocs = 0;
+    memory_pools[number_of_memory_pools].number_of_allocations = 0;
     memory_pools[number_of_memory_pools].bytes = 0;
     safe_strcpy(memory_pools[number_of_memory_pools].name, sizeof(memory_pools[number_of_memory_pools].name), name);
     handle = memory_pools[number_of_memory_pools].handle;
     number_of_memory_pools++;
-    memory_pools[handle.parent].handle.hasChildren = 1;
+    memory_pools[handle.parent].handle.has_children = 1;
     return handle;
 }
 
@@ -96,11 +96,11 @@ int is_valid_memory_pool(MEMORY_POOL handle)
 // FUNCTION: 0x401500
 void add_memory_pool_allocation(MEMORY_POOL handle, int size)
 {
-    memory_pools[handle.index].numAllocs++;
+    memory_pools[handle.index].number_of_allocations++;
     memory_pools[handle.index].bytes += size;
     while (handle.child) {
         handle = memory_pools[handle.parent].handle;
-        memory_pools[handle.index].numAllocs++;
+        memory_pools[handle.index].number_of_allocations++;
         memory_pools[handle.index].bytes += size;
     }
 }
@@ -108,11 +108,11 @@ void add_memory_pool_allocation(MEMORY_POOL handle, int size)
 // FUNCTION: 0x401590
 void remove_memory_pool_allocation(MEMORY_POOL handle, int size)
 {
-    memory_pools[handle.index].numAllocs--;
+    memory_pools[handle.index].number_of_allocations--;
     memory_pools[handle.index].bytes -= size;
     while (handle.child) {
         handle = memory_pools[handle.parent].handle;
-        memory_pools[handle.index].numAllocs--;
+        memory_pools[handle.index].number_of_allocations--;
         memory_pools[handle.index].bytes -= size;
     }
 }
@@ -120,7 +120,7 @@ void remove_memory_pool_allocation(MEMORY_POOL handle, int size)
 // FUNCTION: 0x401620
 int get_memory_pool_allocation_count(MEMORY_POOL handle)
 {
-    return memory_pools[handle.index].numAllocs;
+    return memory_pools[handle.index].number_of_allocations;
 }
 
 // FUNCTION: 0x401640
@@ -138,9 +138,9 @@ void log_memory_pools(int children)
     log_printf("memory.log", "Number_of_allocations\tTotal_amount_of_memory_allocated(kb)\tName");
     for (i = 0; i < number_of_memory_pools; i++) {
         if (!memory_pools[i].handle.child) {
-            log_printf("memory.log", "%03d\t%5.1f\t\"%s\"", memory_pools[i].numAllocs, memory_pools[i].bytes / 1024.0f, memory_pools[i].name);
+            log_printf("memory.log", "%03d\t%5.1f\t\"%s\"", memory_pools[i].number_of_allocations, memory_pools[i].bytes / 1024.0f, memory_pools[i].name);
             memory_pools_total += memory_pools[i].bytes;
-            if (children && memory_pools[i].handle.hasChildren) {
+            if (children && memory_pools[i].handle.has_children) {
                 log_memory_pool_children(i);
             }
         }
@@ -155,9 +155,9 @@ void log_memory_pool_children(int parent)
 
     for (i = parent + 1; i < number_of_memory_pools; i++) {
         if (memory_pools[i].handle.child && memory_pools[i].handle.parent == parent) {
-            log_printf("memory.log", "%03d\t%5.1f\t\"%s\"", memory_pools[i].numAllocs, memory_pools[i].bytes / 1024.0f, memory_pools[i].name);
+            log_printf("memory.log", "%03d\t%5.1f\t\"%s\"", memory_pools[i].number_of_allocations, memory_pools[i].bytes / 1024.0f, memory_pools[i].name);
             memory_pools_total += memory_pools[i].bytes;
-            if (memory_pools[i].handle.hasChildren) {
+            if (memory_pools[i].handle.has_children) {
                 log_memory_pool_children(i);
             }
         }
