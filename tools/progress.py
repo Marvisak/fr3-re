@@ -32,13 +32,19 @@ print(f'exact {acc:.2f}% of implemented bytes, average {avg:.2f}% per function')
 # Per object (file-map.md ranges): function count and how many match.
 fmap = ROOT / 'docs' / 'file-map.md'
 fm = fmap.read_bytes().decode()
-by_addr = sorted((int(r['address'], 16), r['status']) for r in allrows)
-objects = []  # (number, functions, matching, library, source)
+by_addr = sorted((int(r['address'], 16), r['status'], int(r['size'])) for r in allrows)
+# (number, functions, matching, library, source, nonmatching, bytes, matching bytes, nonmatching bytes);
+# functions and the byte columns leave out library functions (two CRT-tail objects mix both).
+objects = []
 def object_row(m):
     lo, hi = int(m[2], 16), int(m[3], 16)
-    st = [s for a, s in by_addr if lo <= a <= hi]
+    fns = [(s, b) for a, s, b in by_addr if lo <= a <= hi]
+    st = [s for s, _ in fns]
     ok = st.count('matching')
-    objects.append((int(m[1]), len(st), ok, st.count('library') == len(st), m[4].strip()))
+    code = [(s, b) for s, b in fns if s != 'library']
+    objects.append((int(m[1]), len(code), ok, not code, m[4].strip(), st.count('nonmatching'),
+                    sum(b for _, b in code), sum(b for s, b in code if s == 'matching'),
+                    sum(b for s, b in code if s == 'nonmatching')))
     return f'| {m[1]} | `{m[2]}-{m[3]}` | {len(st)} | {ok or ''} |'
 fm = re.sub(r'^\| (\d+) \| `([0-9a-f]+)-([0-9a-f]+)` \| \d+ \| \d* \|(?=.*\| ([^|]*) \|\r?$)', object_row, fm, flags=re.M)
 fmap.write_bytes(fm.encode())
@@ -46,7 +52,6 @@ code_objects = [o for o in objects if not o[3]]
 complete = sum(1 for o in code_objects if o[2] == o[1])
 
 started = [o for o in code_objects if o[4]]
-rest = [o for o in code_objects if not o[4]]
 print(f'objects      {complete} of {len(code_objects)} complete, {len(started)} with source')
 
 SVG = '''<svg xmlns="http://www.w3.org/2000/svg" width="400" height="164" viewBox="0 0 400 164" role="img" aria-label="fr3.exe: {done:.2f}% decompiled">
@@ -86,13 +91,56 @@ bar = 352 * done / 100 and max(352 * done / 100, 8)
 out.write_text(SVG.format(done=done, bar=bar, impl=100 * impl_n / len(rows), impl_n=impl_n, n=len(rows), acc=acc, avg=avg, complete=complete, objects=len(code_objects)))
 print('wrote', out.relative_to(ROOT))
 
-# docs/progress/files.svg: every code object as a square (link order), then one bar per object with a source file.
+# docs/progress/files.svg: code objects as squares grouped by subsystem (link-order ranges of object numbers),
+# one byte-weighted bar per group, then one bar per object still in progress.
 from xml.sax.saxutils import escape
-W, COLS, CELL = 800, 50, 14
-grid_rows = -(-len(code_objects) // COLS)
-grid_top = 60
-list_top = grid_top + grid_rows * CELL + 36
-height = list_top + 22 * len(started) + 44
+GROUPS = [  # (name, [(first, last object), ...]); a re-run of filemap_ranges.py that renumbers objects must update this
+    ('System & Platform', [(1, 6), (19, 39)]),
+    ('zlib 1.1.3', [(7, 18)]),
+    ('Graphics (modules5)', [(40, 86)]),
+    ('Misc (modules5)', [(87, 94)]),
+    ('Network (modules5)', [(95, 104)]),
+    ('3D Engine (modules5)', [(105, 135)]),
+    ('Track & Effects (modules5)', [(136, 156)]),
+    ('Sound (modules5)', [(157, 165)]),
+    ('Input (modules5)', [(166, 174)]),
+    ('UI Engine (modules5)', [(175, 247)]),
+    ('Game Core & Flow (fr3)', [(248, 265)]),
+    ('Game UI & Screens (fr3)', [(266, 326)]),
+    ('Entities (fr3)', [(327, 501)]),
+    ('Fader, Saves & Misc (fr3)', [(502, 513)]),
+    ('Physics (fr3)', [(514, 522)]),
+    ('App3D & AppSound (fr3)', [(523, 538)]),
+    ('Database (fr3)', [(539, 553)]),
+    ('Renderer, Race, AI Track, HUD', [(554, 561)]),
+    ('CRT Tail / Thunks', [(562, 10 ** 6)]),
+]
+groups = [(name, [o for o in code_objects if any(lo <= o[0] <= hi for lo, hi in spans)]) for name, spans in GROUPS]
+placed = collections.Counter(o[0] for _, objs in groups for o in objs)
+bad = sorted(o[0] for o in code_objects if placed[o[0]] != 1)
+assert not bad, f'objects in no group or several: {bad} (update GROUPS in tools/progress.py)'
+assert sum(o[6] for o in code_objects) == total and sum(o[7] for o in code_objects) == size['matching'], \
+    'file-map.md ranges miss functions that functions.csv counts'
+
+def state(o):
+    return 'done' if o[2] == o[1] else 'part' if o[4] or o[2] else 'track'
+classes = collections.Counter(state(o) for o in code_objects)
+in_progress = [o for o in code_objects if (o[4] and o[2] < o[1]) or o[5]]
+
+W, CELL, GRID_X = 800, 14, 260
+COLS = (W - 24 - GRID_X) // CELL
+y = 66
+grid = []
+for name, objs in groups:
+    grid.append(f'<text class="muted" x="24" y="{y + 10}" font-size="12">{escape(name)}</text>')
+    for i, o in enumerate(objs):
+        num, n, ok, _, source = o[:5]
+        x, cy = GRID_X + (i % COLS) * CELL, y + (i // COLS) * CELL
+        grid.append(f'<rect class="{state(o)}" x="{x}" y="{cy}" width="{CELL - 3}" height="{CELL - 3}" rx="2"><title>#{num} {escape(source or "no source")}: {ok} / {n} ({o[6]:,} B)</title></rect>')
+    y += -(-len(objs) // COLS) * CELL + 6
+bars_top = y + 30
+list_top = bars_top + 22 * len(groups) + 36
+height = list_top + 22 * len(in_progress) + 20
 parts = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}" role="img" aria-label="fr3.exe object files: {complete} of {len(code_objects)} complete">
 <style>
   .card {{ fill: #ffffff; stroke: #d0d7de; }}
@@ -112,25 +160,34 @@ parts = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height
 </style>
 <rect class="card" x="4.5" y="4.5" width="{W - 9}" height="{height - 9}" rx="6"/>
 <text x="24" y="38" font-size="18" font-weight="600">Object files</text>
-<text x="{W - 24}" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete {complete}   <tspan class="part">■</tspan> in progress {len(started) - sum(1 for o in started if o[2] == o[1])}   <tspan class="track">■</tspan> not started {len(rest)}</text>''']
-for i, (num, n, ok, _, source) in enumerate(code_objects):
-    cls = 'done' if ok == n else 'part' if source or ok else 'track'
-    x, y = 24 + (i % COLS) * CELL, grid_top + (i // COLS) * CELL
-    parts.append(f'<rect class="{cls}" x="{x}" y="{y}" width="{CELL - 3}" height="{CELL - 3}" rx="2"><title>#{num} {escape(source or "no source")}: {ok} / {n}</title></rect>')
-parts.append(f'<text x="24" y="{list_top - 12}" font-size="14" font-weight="600">With source</text>')
-BAR_X, BAR_W = 400, 290
-for i, (num, n, ok, _, source) in enumerate(started):
+<text x="{W - 24}" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete {classes['done']}   <tspan class="part">■</tspan> in progress {classes['part']}   <tspan class="track">■</tspan> not started {classes['track']}</text>'''] + grid
+
+def stacked(x, y, w, part_of):  # stacked: matching bytes, then nonmatching bytes, on a track
+    out = [f'<rect class="track" x="{x}" y="{y}" width="{w}" height="10" rx="5"/>']
+    for cls, frac in reversed(part_of):  # widest (matching + nonmatching) first, matching drawn over it
+        if frac:
+            out.append(f'<rect class="{cls}" x="{x}" y="{y}" width="{max(w * frac, 10):.1f}" height="10" rx="5"/>')
+    return out
+
+BAR_X, BAR_W = 420, 270
+parts.append(f'<text x="24" y="{bars_top - 12}" font-size="14" font-weight="600">Subsystems</text>')
+parts.append(f'<text class="muted" x="{W - 24}" y="{bars_top - 12}" font-size="12" text-anchor="end">matching / implemented, by code bytes</text>')
+for i, (name, objs) in enumerate(groups):
+    y = bars_top + 22 * i
+    b, mb, nb = (sum(o[k] for o in objs) for k in (6, 7, 8))
+    ok, n = sum(o[2] for o in objs), sum(o[1] for o in objs)
+    parts.append(f'<text x="24" y="{y + 11}" font-size="13">{escape(name)}</text>')
+    parts.append(f'<text class="muted" x="{BAR_X - 12}" y="{y + 11}" font-size="12" text-anchor="end">{len(objs)} obj · {ok:,} / {n:,} fn</text>')
+    parts += stacked(BAR_X, y + 2, BAR_W, [('done', mb / b), ('part', (mb + nb) / b)])
+    parts.append(f'<text x="{W - 24}" y="{y + 11}" font-size="13" text-anchor="end">{100 * mb / b:.1f}%</text>')
+
+parts.append(f'<text x="24" y="{list_top - 12}" font-size="14" font-weight="600">In progress</text>')
+for i, (num, n, ok, _, source, *_rest) in enumerate(in_progress):
     y = list_top + 22 * i
-    w = BAR_W * ok / n
     parts.append(f'<text class="muted" x="56" y="{y + 11}" font-size="13" text-anchor="end">{num}</text>')
-    parts.append(f'<text x="68" y="{y + 11}" font-size="13">{escape(source)}</text>')
-    parts.append(f'<rect class="track" x="{BAR_X}" y="{y + 2}" width="{BAR_W}" height="10" rx="5"/>')
-    if ok:
-        parts.append(f'<rect class="{"done" if ok == n else "part"}" x="{BAR_X}" y="{y + 2}" width="{max(w, 10):.1f}" height="10" rx="5"/>')
+    parts.append(f'<text x="68" y="{y + 11}" font-size="13">{escape(source or "no source")}</text>')
+    parts += stacked(BAR_X, y + 2, BAR_W, [('part', ok / n)])
     parts.append(f'<text x="{W - 24}" y="{y + 11}" font-size="13" text-anchor="end">{ok} / {n}</text>')
-y = list_top + 22 * len(started) + 16
-parts.append(f'<text class="muted" x="68" y="{y}" font-size="13">{len(rest)} objects without source</text>')
-parts.append(f'<text class="muted" x="{W - 24}" y="{y}" font-size="13" text-anchor="end">{sum(o[2] for o in rest)} / {sum(o[1] for o in rest):,}</text>')
 parts.append('</svg>')
 files_svg = ROOT / 'docs' / 'progress' / 'files.svg'
 files_svg.write_text('\n'.join(parts) + '\n', encoding='utf-8')
