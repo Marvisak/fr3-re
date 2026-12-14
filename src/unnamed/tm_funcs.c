@@ -13,7 +13,7 @@ extern char (*data_8e10a0)[64];
 extern void overload_team_create_functions(void);
 extern void overload_team_destroy_functions(void);
 extern void func_4eee50(void);
-extern void func_4eef80(void);
+extern void overload_team_update_functions(void);
 
 // FUNCTION: 0x4eeb20
 void func_4eeb20(void)
@@ -45,5 +45,5 @@ void overload_team_functions(void)
 	overload_team_create_functions();
 	overload_team_destroy_functions();
 	func_4eee50();
-	func_4eef80();
+	overload_team_update_functions();
 }

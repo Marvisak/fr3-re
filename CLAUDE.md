@@ -239,5 +239,14 @@ Worked:
   Four overlaps are left on purpose: 0x413ec2, 0x4b2300, 0x4b4700 and 0x4ba0c0 are bogus Ghidra entries that start
   mid-instruction inside 0x413ec0/0x4b2290/0x4b4620/0x4ba0b0; delete them when those functions are worked on.
 
+- **Switch tails** (gameplay.c `initialise_gameplay_system`): when some cases jump back to one shared tail and later
+  ones carry copies, look where each block sits. An `if` body placed after a later case was a `goto` to a label
+  there; written in place, every case got its own copy of the tail.
+- **Inline `memcpy` needs `#include <string.h>`** (intrinsic linkage); a hand-written `extern memcpy` is a call.
+- **A jump table starting at 0 means the low cases are listed** (`case 0: ... case 4: case 6: break;`); with only
+  cases 5..13 Watcom subtracts the minimum first (`dec eax` / `sub eax, n`) and the table is shorter.
+- **`mov reg, [fn ptr]; test reg; call reg` is a local:** `function = raw->x; if (function) function();` (FR2's
+  `function_with_sender` locals); `if (raw->x) raw->x()` compares memory and calls through it.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -105,6 +105,14 @@ short, so every later function is misaligned and its relocations record bogus ad
   83 differing lines), a `width` variable in each place, a single `while` over `next_string` (116).
 - 0x40e2c0-0x40e470 not compared yet (misaligned behind 0x40e180).
 
+## add_to_gameplay_message_list (0x4f00e0, src/fr3/source/entity/gameplay/gameplay.c)
+
+9 bytes differ, all in which parameter is spilled: the original keeps message_type in ECX and sender in ESI and spills
+target to [ebp-0x10]; ours spills message_type and keeps sender/target in ECX/ESI. Everything else (one counter read
+into a local, displacement-folded stores, the clamp to 0..49) matches. Ruled out: all 24 orders of the four stores,
+all 6 declaration orders of the three locals, a GAMEPLAY_MESSAGE pointer (computes the +0x1c separately), indexing
+with raw->counter directly (re-reads the counter after every store).
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |

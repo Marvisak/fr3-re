@@ -476,7 +476,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 465 | `4eeba0-4eec0c` | 1 | 1 | ? | unnamed/tm_init.c |
 | 466 | `4eec10-4eef5f` | 11 |  | ? |  |
 | 467 | `4eef60-4eef61` | 1 | 1 | ? | unnamed/obj465.c |
-| 468 | `4eef70-4eef8b` | 2 | 2 | ? | unnamed/obj466.c |
+| 468 | `4eef70-4eef8b` | 2 | 2 | ? | unnamed/tm_updt.c |
 | 469 | `4eef90-4eefe6` | 4 | 4 | ? | unnamed/ti_entity.c |
 | 470 | `4eeff0-4ef05b` | 2 | 2 | ? | unnamed/ti_creat.c |
 | 471 | `4ef060-4ef0da` | 2 | 2 | ? | unnamed/ti_dstry.c |
@@ -490,8 +490,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 479 | `4efc20-4efc34` | 1 | 1 | ? | unnamed/tk_funcs.c |
 | 480 | `4efc40-4efeb3` | 10 |  | ? |  |
 | 481 | `4efec0-4efec1` | 1 | 1 | ? | unnamed/obj479.c |
-| 482 | `4efed0-4efeeb` | 2 | 2 | ? | unnamed/obj480.c |
-| 483 | `4efef0-4f05e7` | 25 |  | \fr3\source\entity\gameplay\gameplay.c |  |
+| 482 | `4efed0-4efeeb` | 2 | 2 | ? | unnamed/tk_updt.c |
+| 483 | `4efef0-4f05e7` | 25 | 24 | \fr3\source\entity\gameplay\gameplay.c | fr3/source/entity/gameplay/gameplay.c |
 | 484 | `4f05f0-4f064b` | 2 | 2 | ? | unnamed/gp_creat.c |
 | 485 | `4f0650-4f06d8` | 4 | 4 | ? | unnamed/gp_dstry.c |
 | 486 | `4f06e0-4f06f4` | 1 | 1 | ? | unnamed/gp_funcs.c |
@@ -499,7 +499,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 488 | `4f0760-4f0973` | 8 |  | ? |  |
 | 489 | `4f0980-4f17bf` | 24 |  | \fr3\source\entity\gameplay\gp_misc.c |  |
 | 490 | `4f17c0-4f19d6` | 10 |  | ? |  |
-| 491 | `4f19e0-4f1a0b` | 2 | 2 | ? | unnamed/obj489.c |
+| 491 | `4f19e0-4f1a0b` | 2 | 2 | ? | unnamed/gp_updt.c |
 | 492 | `4f1a10-4f230c` | 11 |  | ? |  |
 | 493 | `4f2310-4f27ab` | 7 |  | ? |  |
 | 494 | `4f27b0-4f2dad` | 9 |  | ? |  |

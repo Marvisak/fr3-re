@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="3454" viewBox="0 0 800 3454" role="img" aria-label="fr3.exe object files: 139 of 577 complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="3476" viewBox="0 0 800 3476" role="img" aria-label="fr3.exe object files: 139 of 577 complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -15,9 +15,9 @@
     .muted { fill: #9198a1; }
   }
 </style>
-<rect class="card" x="4.5" y="4.5" width="791" height="3445" rx="6"/>
+<rect class="card" x="4.5" y="4.5" width="791" height="3467" rx="6"/>
 <text x="24" y="38" font-size="18" font-weight="600">Object files</text>
-<text x="776" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete 139   <tspan class="part">■</tspan> in progress 4   <tspan class="track">■</tspan> not started 434</text>
+<text x="776" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete 139   <tspan class="part">■</tspan> in progress 5   <tspan class="track">■</tspan> not started 433</text>
 <rect class="done" x="24" y="60" width="11" height="11" rx="2"><title>#1 modules5/system/asyncfc.c: 4 / 4</title></rect>
 <rect class="done" x="38" y="60" width="11" height="11" rx="2"><title>#2 unnamed/flag582ab0.c: 1 / 1</title></rect>
 <rect class="done" x="52" y="60" width="11" height="11" rx="2"><title>#3 unnamed/pcstubs.c: 12 / 12</title></rect>
@@ -485,7 +485,7 @@
 <rect class="done" x="220" y="186" width="11" height="11" rx="2"><title>#465 unnamed/tm_init.c: 1 / 1</title></rect>
 <rect class="track" x="234" y="186" width="11" height="11" rx="2"><title>#466 no source: 0 / 11</title></rect>
 <rect class="done" x="248" y="186" width="11" height="11" rx="2"><title>#467 unnamed/obj465.c: 1 / 1</title></rect>
-<rect class="done" x="262" y="186" width="11" height="11" rx="2"><title>#468 unnamed/obj466.c: 2 / 2</title></rect>
+<rect class="done" x="262" y="186" width="11" height="11" rx="2"><title>#468 unnamed/tm_updt.c: 2 / 2</title></rect>
 <rect class="done" x="276" y="186" width="11" height="11" rx="2"><title>#469 unnamed/ti_entity.c: 4 / 4</title></rect>
 <rect class="done" x="290" y="186" width="11" height="11" rx="2"><title>#470 unnamed/ti_creat.c: 2 / 2</title></rect>
 <rect class="done" x="304" y="186" width="11" height="11" rx="2"><title>#471 unnamed/ti_dstry.c: 2 / 2</title></rect>
@@ -499,8 +499,8 @@
 <rect class="done" x="416" y="186" width="11" height="11" rx="2"><title>#479 unnamed/tk_funcs.c: 1 / 1</title></rect>
 <rect class="track" x="430" y="186" width="11" height="11" rx="2"><title>#480 no source: 0 / 10</title></rect>
 <rect class="done" x="444" y="186" width="11" height="11" rx="2"><title>#481 unnamed/obj479.c: 1 / 1</title></rect>
-<rect class="done" x="458" y="186" width="11" height="11" rx="2"><title>#482 unnamed/obj480.c: 2 / 2</title></rect>
-<rect class="track" x="472" y="186" width="11" height="11" rx="2"><title>#483 no source: 0 / 25</title></rect>
+<rect class="done" x="458" y="186" width="11" height="11" rx="2"><title>#482 unnamed/tk_updt.c: 2 / 2</title></rect>
+<rect class="part" x="472" y="186" width="11" height="11" rx="2"><title>#483 fr3/source/entity/gameplay/gameplay.c: 24 / 25</title></rect>
 <rect class="done" x="486" y="186" width="11" height="11" rx="2"><title>#484 unnamed/gp_creat.c: 2 / 2</title></rect>
 <rect class="done" x="500" y="186" width="11" height="11" rx="2"><title>#485 unnamed/gp_dstry.c: 4 / 4</title></rect>
 <rect class="done" x="514" y="186" width="11" height="11" rx="2"><title>#486 unnamed/gp_funcs.c: 1 / 1</title></rect>
@@ -508,7 +508,7 @@
 <rect class="track" x="542" y="186" width="11" height="11" rx="2"><title>#488 no source: 0 / 8</title></rect>
 <rect class="track" x="556" y="186" width="11" height="11" rx="2"><title>#489 no source: 0 / 24</title></rect>
 <rect class="track" x="570" y="186" width="11" height="11" rx="2"><title>#490 no source: 0 / 10</title></rect>
-<rect class="done" x="584" y="186" width="11" height="11" rx="2"><title>#491 unnamed/obj489.c: 2 / 2</title></rect>
+<rect class="done" x="584" y="186" width="11" height="11" rx="2"><title>#491 unnamed/gp_updt.c: 2 / 2</title></rect>
 <rect class="track" x="598" y="186" width="11" height="11" rx="2"><title>#492 no source: 0 / 11</title></rect>
 <rect class="track" x="612" y="186" width="11" height="11" rx="2"><title>#493 no source: 0 / 7</title></rect>
 <rect class="track" x="626" y="186" width="11" height="11" rx="2"><title>#494 no source: 0 / 9</title></rect>
@@ -1192,7 +1192,7 @@
 <rect class="done" x="400" y="2862" width="290.0" height="10" rx="5"/>
 <text x="776" y="2871" font-size="13" text-anchor="end">1 / 1</text>
 <text class="muted" x="56" y="2893" font-size="13" text-anchor="end">468</text>
-<text x="68" y="2893" font-size="13">unnamed/obj466.c</text>
+<text x="68" y="2893" font-size="13">unnamed/tm_updt.c</text>
 <rect class="track" x="400" y="2884" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="2884" width="290.0" height="10" rx="5"/>
 <text x="776" y="2893" font-size="13" text-anchor="end">2 / 2</text>
@@ -1247,70 +1247,75 @@
 <rect class="done" x="400" y="3104" width="290.0" height="10" rx="5"/>
 <text x="776" y="3113" font-size="13" text-anchor="end">1 / 1</text>
 <text class="muted" x="56" y="3135" font-size="13" text-anchor="end">482</text>
-<text x="68" y="3135" font-size="13">unnamed/obj480.c</text>
+<text x="68" y="3135" font-size="13">unnamed/tk_updt.c</text>
 <rect class="track" x="400" y="3126" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3126" width="290.0" height="10" rx="5"/>
 <text x="776" y="3135" font-size="13" text-anchor="end">2 / 2</text>
-<text class="muted" x="56" y="3157" font-size="13" text-anchor="end">484</text>
-<text x="68" y="3157" font-size="13">unnamed/gp_creat.c</text>
+<text class="muted" x="56" y="3157" font-size="13" text-anchor="end">483</text>
+<text x="68" y="3157" font-size="13">fr3/source/entity/gameplay/gameplay.c</text>
 <rect class="track" x="400" y="3148" width="290" height="10" rx="5"/>
-<rect class="done" x="400" y="3148" width="290.0" height="10" rx="5"/>
-<text x="776" y="3157" font-size="13" text-anchor="end">2 / 2</text>
-<text class="muted" x="56" y="3179" font-size="13" text-anchor="end">485</text>
-<text x="68" y="3179" font-size="13">unnamed/gp_dstry.c</text>
+<rect class="part" x="400" y="3148" width="278.4" height="10" rx="5"/>
+<text x="776" y="3157" font-size="13" text-anchor="end">24 / 25</text>
+<text class="muted" x="56" y="3179" font-size="13" text-anchor="end">484</text>
+<text x="68" y="3179" font-size="13">unnamed/gp_creat.c</text>
 <rect class="track" x="400" y="3170" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3170" width="290.0" height="10" rx="5"/>
-<text x="776" y="3179" font-size="13" text-anchor="end">4 / 4</text>
-<text class="muted" x="56" y="3201" font-size="13" text-anchor="end">486</text>
-<text x="68" y="3201" font-size="13">unnamed/gp_funcs.c</text>
+<text x="776" y="3179" font-size="13" text-anchor="end">2 / 2</text>
+<text class="muted" x="56" y="3201" font-size="13" text-anchor="end">485</text>
+<text x="68" y="3201" font-size="13">unnamed/gp_dstry.c</text>
 <rect class="track" x="400" y="3192" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3192" width="290.0" height="10" rx="5"/>
-<text x="776" y="3201" font-size="13" text-anchor="end">1 / 1</text>
-<text class="muted" x="56" y="3223" font-size="13" text-anchor="end">487</text>
-<text x="68" y="3223" font-size="13">unnamed/gp_init.c</text>
+<text x="776" y="3201" font-size="13" text-anchor="end">4 / 4</text>
+<text class="muted" x="56" y="3223" font-size="13" text-anchor="end">486</text>
+<text x="68" y="3223" font-size="13">unnamed/gp_funcs.c</text>
 <rect class="track" x="400" y="3214" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3214" width="290.0" height="10" rx="5"/>
 <text x="776" y="3223" font-size="13" text-anchor="end">1 / 1</text>
-<text class="muted" x="56" y="3245" font-size="13" text-anchor="end">491</text>
-<text x="68" y="3245" font-size="13">unnamed/obj489.c</text>
+<text class="muted" x="56" y="3245" font-size="13" text-anchor="end">487</text>
+<text x="68" y="3245" font-size="13">unnamed/gp_init.c</text>
 <rect class="track" x="400" y="3236" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3236" width="290.0" height="10" rx="5"/>
-<text x="776" y="3245" font-size="13" text-anchor="end">2 / 2</text>
-<text class="muted" x="56" y="3267" font-size="13" text-anchor="end">502</text>
-<text x="68" y="3267" font-size="13">fr3/source/fader/fader.c</text>
+<text x="776" y="3245" font-size="13" text-anchor="end">1 / 1</text>
+<text class="muted" x="56" y="3267" font-size="13" text-anchor="end">491</text>
+<text x="68" y="3267" font-size="13">unnamed/gp_updt.c</text>
 <rect class="track" x="400" y="3258" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3258" width="290.0" height="10" rx="5"/>
-<text x="776" y="3267" font-size="13" text-anchor="end">15 / 15</text>
-<text class="muted" x="56" y="3289" font-size="13" text-anchor="end">504</text>
-<text x="68" y="3289" font-size="13">unnamed/at4f7a40.c</text>
+<text x="776" y="3267" font-size="13" text-anchor="end">2 / 2</text>
+<text class="muted" x="56" y="3289" font-size="13" text-anchor="end">502</text>
+<text x="68" y="3289" font-size="13">fr3/source/fader/fader.c</text>
 <rect class="track" x="400" y="3280" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3280" width="290.0" height="10" rx="5"/>
-<text x="776" y="3289" font-size="13" text-anchor="end">6 / 6</text>
-<text class="muted" x="56" y="3311" font-size="13" text-anchor="end">507</text>
-<text x="68" y="3311" font-size="13">unnamed/obj505.c</text>
+<text x="776" y="3289" font-size="13" text-anchor="end">15 / 15</text>
+<text class="muted" x="56" y="3311" font-size="13" text-anchor="end">504</text>
+<text x="68" y="3311" font-size="13">unnamed/at4f7a40.c</text>
 <rect class="track" x="400" y="3302" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3302" width="290.0" height="10" rx="5"/>
-<text x="776" y="3311" font-size="13" text-anchor="end">3 / 3</text>
-<text class="muted" x="56" y="3333" font-size="13" text-anchor="end">510</text>
-<text x="68" y="3333" font-size="13">unnamed/obj508.c</text>
+<text x="776" y="3311" font-size="13" text-anchor="end">6 / 6</text>
+<text class="muted" x="56" y="3333" font-size="13" text-anchor="end">507</text>
+<text x="68" y="3333" font-size="13">unnamed/obj505.c</text>
 <rect class="track" x="400" y="3324" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3324" width="290.0" height="10" rx="5"/>
-<text x="776" y="3333" font-size="13" text-anchor="end">1 / 1</text>
-<text class="muted" x="56" y="3355" font-size="13" text-anchor="end">528</text>
-<text x="68" y="3355" font-size="13">unnamed/at51a820.c</text>
+<text x="776" y="3333" font-size="13" text-anchor="end">3 / 3</text>
+<text class="muted" x="56" y="3355" font-size="13" text-anchor="end">510</text>
+<text x="68" y="3355" font-size="13">unnamed/obj508.c</text>
 <rect class="track" x="400" y="3346" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3346" width="290.0" height="10" rx="5"/>
-<text x="776" y="3355" font-size="13" text-anchor="end">13 / 13</text>
-<text class="muted" x="56" y="3377" font-size="13" text-anchor="end">532</text>
-<text x="68" y="3377" font-size="13">unnamed/obj530.c</text>
+<text x="776" y="3355" font-size="13" text-anchor="end">1 / 1</text>
+<text class="muted" x="56" y="3377" font-size="13" text-anchor="end">528</text>
+<text x="68" y="3377" font-size="13">unnamed/at51a820.c</text>
 <rect class="track" x="400" y="3368" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3368" width="290.0" height="10" rx="5"/>
-<text x="776" y="3377" font-size="13" text-anchor="end">1 / 1</text>
-<text class="muted" x="56" y="3399" font-size="13" text-anchor="end">538</text>
-<text x="68" y="3399" font-size="13">unnamed/at51de60.c</text>
+<text x="776" y="3377" font-size="13" text-anchor="end">13 / 13</text>
+<text class="muted" x="56" y="3399" font-size="13" text-anchor="end">532</text>
+<text x="68" y="3399" font-size="13">unnamed/obj530.c</text>
 <rect class="track" x="400" y="3390" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="3390" width="290.0" height="10" rx="5"/>
-<text x="776" y="3399" font-size="13" text-anchor="end">2 / 2</text>
-<text class="muted" x="68" y="3426" font-size="13">434 objects without source</text>
-<text class="muted" x="776" y="3426" font-size="13" text-anchor="end">0 / 6,605</text>
+<text x="776" y="3399" font-size="13" text-anchor="end">1 / 1</text>
+<text class="muted" x="56" y="3421" font-size="13" text-anchor="end">538</text>
+<text x="68" y="3421" font-size="13">unnamed/at51de60.c</text>
+<rect class="track" x="400" y="3412" width="290" height="10" rx="5"/>
+<rect class="done" x="400" y="3412" width="290.0" height="10" rx="5"/>
+<text x="776" y="3421" font-size="13" text-anchor="end">2 / 2</text>
+<text class="muted" x="68" y="3448" font-size="13">433 objects without source</text>
+<text class="muted" x="776" y="3448" font-size="13" text-anchor="end">0 / 6,580</text>
 </svg>
