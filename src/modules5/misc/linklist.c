@@ -59,13 +59,12 @@ void initialise_linked_list_system(void)
 // FUNCTION: 0x42ebc0
 void deinitialise_linked_list_system(void)
 {
-	LINKED_LIST *destroy_list;
 	LINKED_LIST *linked_list;
 
 	linked_list = system_linked_lists;
 	while (linked_list)
 	{
-		destroy_list = linked_list;
+		LINKED_LIST *destroy_list = linked_list;
 		linked_list = linked_list->next;
 		destroy_linked_list(destroy_list);
 	}
@@ -104,7 +103,6 @@ void destroy_linked_list(LINKED_LIST *linked_list)
 	LINKED_LIST *prev_linked_list;
 	LINKED_LIST *next_linked_list;
 	LINKED_LIST_ELEMENT *list_element;
-	int element_size;
 	int loop;
 
 	set_linked_list_allowed_to_edit_flag(linked_list, 1);
@@ -112,7 +110,7 @@ void destroy_linked_list(LINKED_LIST *linked_list)
 		destroy_linked_list_element(list_element);
 	if (linked_list->number_of_premalloced_elements > 0)
 	{
-		element_size = linked_list->element_size + sizeof(LINKED_LIST_ELEMENT);
+		int element_size = linked_list->element_size + sizeof(LINKED_LIST_ELEMENT);
 		for (loop = 0; loop < linked_list->number_of_premalloced_elements; loop++)
 		{
 			if (linked_list->premalloced_elements[loop * element_size])
@@ -141,7 +139,6 @@ void destroy_linked_list(LINKED_LIST *linked_list)
 LINKED_LIST_ELEMENT *create_linked_list_element(LINKED_LIST *linked_list, int element_id, int unused1, int unused2) /* EBX, ECX not saved */
 {
 	LINKED_LIST_ELEMENT *new_element;
-	LINKED_LIST_ELEMENT *list_element;
 	int element_size;
 	int loop;
 
@@ -151,7 +148,7 @@ LINKED_LIST_ELEMENT *create_linked_list_element(LINKED_LIST *linked_list, int el
 	{
 		for (loop = 0; loop < linked_list->number_of_premalloced_elements; loop++)
 		{
-			list_element = (LINKED_LIST_ELEMENT *)(linked_list->premalloced_elements + loop * element_size);
+			LINKED_LIST_ELEMENT *list_element = (LINKED_LIST_ELEMENT *)(linked_list->premalloced_elements + loop * element_size);
 			if (!list_element->in_use)
 			{
 				memset(list_element, 0, element_size);
@@ -228,14 +225,12 @@ void insert_linked_list_element_into_linked_list(LINKED_LIST_ELEMENT *list_eleme
 void remove_linked_list_element_from_linked_list(LINKED_LIST_ELEMENT *list_element)
 {
 	LINKED_LIST *linked_list;
-	LINKED_LIST_ELEMENT *prev_element;
-	LINKED_LIST_ELEMENT *next_element;
 
 	linked_list = list_element->linked_list;
 	if (linked_list)
 	{
-		prev_element = list_element->prev;
-		next_element = list_element->next;
+		LINKED_LIST_ELEMENT *prev_element = list_element->prev;
+		LINKED_LIST_ELEMENT *next_element = list_element->next;
 		if (prev_element)
 			prev_element->next = next_element;
 		if (next_element)

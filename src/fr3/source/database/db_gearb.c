@@ -166,11 +166,10 @@ void copy_gearbox_data(DATABASE_GEARBOX *current_gearbox, DATABASE_GEARBOX *inhe
 DATABASE_GEARBOX *get_database_gearbox_data(char *name)
 {
 	LINKED_LIST_ELEMENT *list_element;
-	DATABASE_GEARBOX *gearbox_data;
 
 	for (list_element = new_gearbox_database->first_element; list_element; list_element = list_element->next)
 	{
-		gearbox_data = (DATABASE_GEARBOX *)(list_element + 1);
+		DATABASE_GEARBOX *gearbox_data = (DATABASE_GEARBOX *)(list_element + 1);
 		if (!stricmp(gearbox_data->name, name))
 			return gearbox_data;
 	}

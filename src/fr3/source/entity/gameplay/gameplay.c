@@ -231,7 +231,6 @@ void add_to_gameplay_message_list(message_types message_type, ENTITY *sender, EN
 void sort_gameplay_message_list(void)
 {
 	int source_index;
-	int compare_index;
 	int gameplay_message_list_counter;
 	GAMEPLAY *raw;
 	GAMEPLAY_MESSAGE *messages;
@@ -242,6 +241,7 @@ void sort_gameplay_message_list(void)
 	messages = raw->gameplay_message_list;
 	for (source_index = 1; source_index < gameplay_message_list_counter; source_index++)
 	{
+		int compare_index;
 		memcpy(&message, &messages[source_index], sizeof(GAMEPLAY_MESSAGE));
 		compare_index = source_index;
 		while (compare_index > 0 && messages[compare_index - 1].message < message.message)

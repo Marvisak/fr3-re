@@ -56,12 +56,12 @@ void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align)
 {
 	void *ptr;
 	MEMORYSTATUS status;
-	int used;
 
 	add_memory_pool_allocation(pool, size);
 	ptr = aligned_malloc(size, align);
 	if (!ptr)
 	{
+		int used;
 		status.dwLength = sizeof(status);
 		GlobalMemoryStatus(&status);
 		used = (status.dwTotalPhys - status.dwAvailPhys) + (status.dwTotalPageFile - status.dwAvailPageFile);

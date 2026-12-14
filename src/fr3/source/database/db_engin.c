@@ -241,11 +241,10 @@ void copy_engine_data(DATABASE_ENGINE *current_engine, DATABASE_ENGINE *inherit_
 DATABASE_ENGINE *get_database_engine_data(char *name)
 {
 	LINKED_LIST_ELEMENT *list_element;
-	DATABASE_ENGINE *engine_data;
 
 	for (list_element = new_engine_database->first_element; list_element; list_element = list_element->next)
 	{
-		engine_data = (DATABASE_ENGINE *)(list_element + 1);
+		DATABASE_ENGINE *engine_data = (DATABASE_ENGINE *)(list_element + 1);
 		if (!stricmp(engine_data->name, name))
 			return engine_data;
 	}

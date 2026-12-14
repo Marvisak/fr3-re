@@ -186,9 +186,6 @@ void file_system_cd_error_check(void)
 void *load_file_to_memory(MEMORY_POOL pool, const char *filename, MEMORY_FILE *mfp, int alignment, int use_static)
 {
 	void *data;
-	void *result;
-	int size;
-	FILE *fp;
 
 	if (get_movie_streaming_in_progress())
 	{
@@ -198,6 +195,10 @@ void *load_file_to_memory(MEMORY_POOL pool, const char *filename, MEMORY_FILE *m
 	}
 	if (file_exists(filename))
 	{
+		void *result;
+		int size;
+		FILE *fp;
+
 		size = file_size(filename);
 		result = data = safe_malloc_aligned_memory(pool, size, 0);
 		fp = safe_fopen(filename, "rb");

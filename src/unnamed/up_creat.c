@@ -20,12 +20,11 @@ extern ENTITY *(*create_table_8db8d0[])(int type, void *data);
 void func_4d1d30(void)
 {
 	int i;
-	ENTITY *en;
 
 	func_4d2180(0, NULL);
 	for (i = 1; i < 14; i++)
 	{
-		en = create_entity(0x11, 2);
+		ENTITY *en = create_entity(0x11, 2);
 		FIELD(en->data, 0x14, int) = i;
 		func_4d2180(i, en);
 	}

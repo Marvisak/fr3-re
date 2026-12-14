@@ -175,11 +175,10 @@ int get_number_of_gameplay_types(void)
 DATABASE_GAMEPLAY *get_database_gameplay_data(char *name)
 {
 	LINKED_LIST_ELEMENT *list_element;
-	DATABASE_GAMEPLAY *gameplay_data;
 
 	for (list_element = new_gameplay_database->first_element; list_element; list_element = list_element->next)
 	{
-		gameplay_data = (DATABASE_GAMEPLAY *)(list_element + 1);
+		DATABASE_GAMEPLAY *gameplay_data = (DATABASE_GAMEPLAY *)(list_element + 1);
 		if (!stricmp(gameplay_data->name, name))
 			return gameplay_data;
 	}

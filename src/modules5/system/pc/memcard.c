@@ -106,7 +106,6 @@ int memory_card_get_free_blocks(int port)
 int memory_card_calculate_blocks_required(int number_of_files, int *file_size_array)
 {
 	int loop;
-	int size;
 	int total_size;
 
 	total_size = 0;
@@ -114,7 +113,7 @@ int memory_card_calculate_blocks_required(int number_of_files, int *file_size_ar
 	{
 		for (loop = 0; loop < number_of_files; loop++)
 		{
-			size = file_size_array[loop];
+			int size = file_size_array[loop];
 			total_size += size;
 		}
 	}

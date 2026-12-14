@@ -107,11 +107,10 @@ void copy_brake_data(DATABASE_BRAKE *current_brake, DATABASE_BRAKE *inherit_brak
 DATABASE_BRAKE *get_database_brake_data(char *name)
 {
 	LINKED_LIST_ELEMENT *list_element;
-	DATABASE_BRAKE *brake_data;
 
 	for (list_element = new_brake_database->first_element; list_element; list_element = list_element->next)
 	{
-		brake_data = (DATABASE_BRAKE *)(list_element + 1);
+		DATABASE_BRAKE *brake_data = (DATABASE_BRAKE *)(list_element + 1);
 		if (!stricmp(brake_data->name, name))
 			return brake_data;
 	}

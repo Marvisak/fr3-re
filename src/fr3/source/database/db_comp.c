@@ -145,11 +145,10 @@ int get_number_of_competitions(void)
 DATABASE_COMPETITION *get_database_competition_data(char *name)
 {
 	LINKED_LIST_ELEMENT *list_element;
-	DATABASE_COMPETITION *competition_data;
 
 	for (list_element = new_competition_database->first_element; list_element; list_element = list_element->next)
 	{
-		competition_data = (DATABASE_COMPETITION *)(list_element + 1);
+		DATABASE_COMPETITION *competition_data = (DATABASE_COMPETITION *)(list_element + 1);
 		if (!stricmp(competition_data->name, name))
 			return competition_data;
 	}

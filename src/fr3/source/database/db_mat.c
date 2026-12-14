@@ -114,12 +114,11 @@ void deinitialise_material_database(void)
 void initialise_material_database_sub_object_ids(int database_id)
 {
 	LINKED_LIST_ELEMENT *list_element;
-	DATABASE_MATERIAL *material_data;
 	char resettable_name[64];
 
 	for (list_element = new_material_database->first_element; list_element; list_element = list_element->next)
 	{
-		material_data = (DATABASE_MATERIAL *)(list_element + 1);
+		DATABASE_MATERIAL *material_data = (DATABASE_MATERIAL *)(list_element + 1);
 		material_data->sub_object_id = get_object_3d_sub_object_id_from_name(database_id, material_data->name);
 		safe_sprintf(resettable_name, 64, "%s_RESETTABLE", material_data->name);
 		material_data->resettable_sub_object_id = get_object_3d_sub_object_id_from_name(database_id, resettable_name);
@@ -150,11 +149,10 @@ LINKED_LIST *get_material_database(void)
 DATABASE_MATERIAL *get_database_material_data(char *name)
 {
 	LINKED_LIST_ELEMENT *list_element;
-	DATABASE_MATERIAL *material_data;
 
 	for (list_element = new_material_database->first_element; list_element; list_element = list_element->next)
 	{
-		material_data = (DATABASE_MATERIAL *)(list_element + 1);
+		DATABASE_MATERIAL *material_data = (DATABASE_MATERIAL *)(list_element + 1);
 		if (!stricmp(material_data->name, name))
 			return material_data;
 	}

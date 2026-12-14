@@ -233,16 +233,14 @@ OBJECT_FADER *find_object_fader(ENTITY *en)
 // FUNCTION: 0x4f7770
 void update_object_fader_list(void)
 {
-	OBJECT_FADER *object_fader;
 	int loop;
-	int destroy_fader;
 
 	for (loop = 0; loop < NUM_OBJECT_FADERS; loop++)
 	{
-		object_fader = object_fader_list[loop];
+		OBJECT_FADER *object_fader = object_fader_list[loop];
 		if (object_fader && object_fader->in_use && object_fader->active)
 		{
-			destroy_fader = 0;
+			int destroy_fader = 0;
 			switch (object_fader->type)
 			{
 				case FADE_TYPE_CYCLE:
