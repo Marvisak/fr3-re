@@ -228,5 +228,11 @@ Worked:
 - Missed wrappers can be **2-byte short jumps** (`eb xx`) hidden in the no-op padding after a function (0x4eeb70).
   A function whose csv size runs into `8d 80 00000000` padding usually has its size wrong.
 
+- **FR3 entity types** = FR2's `ENTITY_TYPE` enum with one FR3-only type inserted at 11: ACTION 2, CAMERA 3, CAR 4,
+  DIRECTOR 5, DRIVER 6, GAMEPLAY 7, GHOST 8, MOUNTING 9, OBSTACLE 10, ? 11, SESSION 12, SOUND_EFFECT 13, TEAM 14,
+  TIMER 15, TRACK 16, UPDATE 17, WORLD 18 (from the per-type function tables at 0x8db8d0 create, 0x8db9c0/0x8dba0c/
+  0x8dba58 destroy). `match.py` keys symbols by name across files, so FR2's per-file `static create_entity_fn` must
+  get unique names (`create_world_entity_fn`).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -1,0 +1,15 @@
+/* Object 484: small function(s) at 0x4f06e0; original names and file unknown (names are addresses). */
+
+extern void overload_gameplay_create_functions(void);
+extern void func_4f06b0(void);
+extern void func_4f08d0(void);
+extern void func_4f1a00(void);
+
+// FUNCTION: 0x4f06e0
+void overload_gameplay_functions(void)
+{
+	overload_gameplay_create_functions();
+	func_4f06b0();
+	func_4f08d0();
+	func_4f1a00();
+}
