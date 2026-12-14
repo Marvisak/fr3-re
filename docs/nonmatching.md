@@ -114,6 +114,8 @@ field stores, every order of the head-linking statements, a block-scoped head te
 forms, block-scoped or unsigned size temp, extra/register/volatile locals, parameter types (char traverse,
 unsigned/short count, void* unused), 1-3 unused stack params, cast/`sizeof(*p)` on the allocation, operand order
 of the size, and extra -o flags (r l l+ c i b m p e u k).
+Also no effect (Dec 14): the gameplay.c trick of type-punned copies (`*(int *)&` / `*(char *)&`) on every field store,
+casts on the byte stores, `*(int *)&system_linked_lists` in the test, `return system_linked_lists`.
 
 ## Solved, and how (to recognise the pattern next time)
 
