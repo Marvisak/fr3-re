@@ -295,6 +295,12 @@ Worked:
   externs) are what can move BSS.
 - Unknown names follow one pattern: `func_<address>` for functions, `data_<address>` for data, `x_table_<address>`
   for per-type tables.
+- **An empty case shapes the switch's compare tree.** db_track.c's surface reader compared `-13` first (unsigned)
+  and looped back on it: an extra `case FILE_TAG_START: break;` reproduced it, with no other code change.
+- **Where a NULL init is written moves registers for the whole function** (db_track.c `current_track = NULL;` before
+  the file load swapped ECX/EDI back everywhere). Sweep its position before declaration orders.
+- After adding source files, the pre-commit progress run fills file-map.md's Source column from the `// FUNCTION:`
+  markers (`python tools/progress.py` by hand; `tools/filemap_ranges.py` does it too).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
