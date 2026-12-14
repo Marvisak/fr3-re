@@ -64,7 +64,6 @@ LINKED_LIST *new_engine_database = NULL;
 void initialise_engine_database(void)
 {
 	TAG_MEMORY_FILE *file_ptr;
-	int tag;
 	DATABASE_ENGINE *current_engine;
 	DATABASE_ENGINE *inherit_engine;
 	float rpm;
@@ -87,7 +86,7 @@ void initialise_engine_database(void)
 	{
 		while (1)
 		{
-			tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+			int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
 				case FILE_TAG_ACCELERATOR_SPEED:

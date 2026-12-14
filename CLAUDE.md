@@ -255,7 +255,8 @@ Worked:
 
 - **Database files (`\fr3\source\database\db_*.c`) share one template**; copy src/fr3/source/database/db_gearb.c.
   `initialise_X_database`: create_linked_list(name, sizeof data, destroy fn, 0,0,0,0), `load_game_tag_memory_file(pool,
-  "cars\\xxx", 0, application_file_tags, 0x16b)`, `if (file_ptr->size) while (1) switch (get_next_file_tag(f, 2))`
+  "cars\\xxx", 0, application_file_tags, 0x16b)`, `if (file_ptr->size) while (1) { int tag = get_next_file_tag(f, 2);
+  switch (tag)` (tag block-scoped: with it at function scope db_comp.c needed its counters declared backwards)
   with case FILE_TAG_TYPE (-14: new element, data at `(T *)(element + 1)`, name string) and FILE_TAG_END (-11: close,
   set_linked_list_allowed_to_edit_flag(db, 0), return); the default error uses `#line N "\fr3\source\database\x.c"`.
   Tag numbers are indices into application_file_tags (0x592628). Case order doesn't change the code but does

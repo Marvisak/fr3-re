@@ -27,7 +27,6 @@ LINKED_LIST *new_brake_database = NULL;
 void initialise_brake_database(void)
 {
 	TAG_MEMORY_FILE *file_ptr;
-	int tag;
 	DATABASE_BRAKE *current_brake;
 	int index;
 	LINKED_LIST_ELEMENT *new_element;
@@ -43,7 +42,7 @@ void initialise_brake_database(void)
 	{
 		while (1)
 		{
-			tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+			int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
 				case FILE_TAG_TYPE:

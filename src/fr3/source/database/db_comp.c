@@ -37,12 +37,11 @@ LINKED_LIST *new_competition_database = NULL;
 void initialise_competition_database(void)
 {
 	TAG_MEMORY_FILE *file_ptr;
-	int tag;
 	DATABASE_COMPETITION *current_competition;
 	LINKED_LIST_ELEMENT *new_element;
 	LINKED_LIST_ELEMENT *last_element;
-	int number_of_tracks;
 	int number_of_cars;
+	int number_of_tracks;
 	char buffer[256];
 	wchar_t wbuffer[256];
 
@@ -56,7 +55,7 @@ void initialise_competition_database(void)
 		NUMBER_OF_APPLICATION_FILE_TAGS);
 	while (1)
 	{
-		tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+		int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 		switch (tag)
 		{
 			case FILE_TAG_NAME:
