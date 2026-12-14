@@ -4,12 +4,12 @@
 
 extern void func_51df00(void);
 extern void func_51e660(void);
-extern void func_51ee50(void);
-extern void func_51efe0(void);
+extern void initialise_brake_database(void);
+extern void deinitialise_brake_database(void);
 extern void func_51f090(void);
 extern void func_51f830(void);
-extern void func_51fd50(void);
-extern void func_520040(void);
+extern void initialise_competition_database(void);
+extern void deinitialise_competition_database(void);
 extern void func_5200b0(void);
 extern void func_520350(void);
 extern void func_520930(void);
@@ -36,7 +36,7 @@ extern void func_524030(void);
 void func_51de60(void)
 {
 	func_51df00();
-	func_51ee50();
+	initialise_brake_database();
 	func_5200b0();
 	func_520930();
 	func_520e20();
@@ -48,7 +48,7 @@ void func_51de60(void)
 	func_5236c0();
 	func_5213e0();
 	func_51f090();
-	func_51fd50();
+	initialise_competition_database();
 	func_523d30();
 }
 
@@ -60,7 +60,7 @@ void func_51deb0(void)
 	func_5217d0();
 	func_523470();
 	deinitialise_material_database();
-	func_520040();
+	deinitialise_competition_database();
 	func_522d10();
 	func_5223e0();
 	deinitialise_gearbox_database();
@@ -68,5 +68,5 @@ void func_51deb0(void)
 	func_520c30();
 	func_520350();
 	func_51e660();
-	func_51efe0();
+	deinitialise_brake_database();
 }

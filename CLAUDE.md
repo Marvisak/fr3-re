@@ -262,5 +262,11 @@ Worked:
   Names of the file-tag reader (object 87) are FR2's: get_next_file_tag 0x42e3c0, _int 0x42e4a0, _float 0x42e510,
   _string 0x42e650, _enum 0x42e6b0. RGB colours are byte fields {b,g,r,a}, not bitfields.
 
+- **Hoisted argument registers tell parameter counts.** Watcom loads a later call's EDX/EBX before an earlier call
+  when the earlier callee leaves them alone; a callee that takes EDX as a parameter clobbers it. db_comp.c's
+  `mov edx,2` before a one-parameter lookup belonged to the next `get_next_file_tag(f, 2)`.
+- **Locals that aren't address-taken can be written anywhere** (db_comp.c reset its counters after a call in the
+  source, the compiler moved the stores before it). Include such statements in store-order permutations.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
