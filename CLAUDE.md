@@ -258,7 +258,8 @@ Worked:
   "cars\\xxx", 0, application_file_tags, 0x16b)`, `if (file_ptr->size) while (1) switch (get_next_file_tag(f, 2))`
   with case FILE_TAG_TYPE (-14: new element, data at `(T *)(element + 1)`, name string) and FILE_TAG_END (-11: close,
   set_linked_list_allowed_to_edit_flag(db, 0), return); the default error uses `#line N "\fr3\source\database\x.c"`.
-  Tag numbers are indices into application_file_tags (0x592628). Case order in the switch doesn't change the code.
+  Tag numbers are indices into application_file_tags (0x592628). Case order doesn't change the code but does
+  change stack slots (temp creation order): db_engin.c matched with cases alphabetical by tag, TYPE/END last.
   Names of the file-tag reader (object 87) are FR2's: get_next_file_tag 0x42e3c0, _int 0x42e4a0, _float 0x42e510,
   _string 0x42e650, _enum 0x42e6b0. RGB colours are byte fields {b,g,r,a}, not bitfields.
 
