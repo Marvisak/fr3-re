@@ -223,5 +223,10 @@ Worked:
   without the cast the expression is double and 0.5 becomes a qword constant (fader.c).
 - Game code (`\fr3\source\...`) lives under `src/fr3/source/`; FR2's stabs usually have the struct and enum too.
 
+- **A register clobbered but not saved is a parameter** (Watcom doesn't preserve parameter registers): the entity
+  `create` functions that never touch their second argument still had to be declared `(int type, void *data)`.
+- Missed wrappers can be **2-byte short jumps** (`eb xx`) hidden in the no-op padding after a function (0x4eeb70).
+  A function whose csv size runs into `8d 80 00000000` padding usually has its size wrong.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
