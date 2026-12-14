@@ -20,8 +20,11 @@ Build date/time comes from the `__DATE__`/`__TIME__` string inside the exe (UK l
 | --- | --- | --- | --- |
 | `SLES_527.20` (PAL, VER 1.00) | PS2, MIPS ELF (EE GCC), same `../modules5/...` sources | Aug 19 2004 | none |
 | `default.xbe` | Xbox, MSVC 7.1 / XDK 5849, linked as `G:\fr3\fr3.exe` | Oct 27 2004 16:39:41 | none |
+| `default.xbe` (review code) | Xbox, MSVC / XDK 5849, LIBCMT, linked as `F:\fr3\fr3.exe` | Oct 1 2004 11:03:51 | none |
+| FR2 `fr2.exe` (PC preview) | PC, WLINK 2.18 (`AUTO`/`DGROUP`), so Watcom like FR3 | Jul 22 2003 | none; code and data **encrypted** (`stxt774`/`stxt371` sections, entropy 8.0, 60-day trial via `getkey.dll`): useless statically, never run it |
 
-No PC exe carries debug info either. Names come from `__FILE__` paths, strings, and the Ford Racing 2 PS2 preview's
+The Oct 1 Xbox build adds ~160 strings retail lacks (Xbox Live, shaders, a few `func (): ...` error texts); it has no
+symbols and MSVC code shape, so it only helps naming. No PC exe carries debug info either. Names come from `__FILE__` paths, strings, and the Ford Racing 2 PS2 preview's
 debug symbols (see CLAUDE.md).
 
 ## Differences
