@@ -115,12 +115,13 @@ with raw->counter directly (re-reads the counter after every store).
 
 ## create_linked_list (0x42ebe0, src/modules5/misc/linklist.c)
 
-31 bytes differ, register allocation only. The original reads the premalloc count (first stack parameter) after
-memset into EAX, stores it, tests it and multiplies with it in the out-of-line block (`imul edi, eax`), and keeps
-system_linked_lists in ESI. Using the parameter everywhere makes Watcom load it into EDI at entry (38 bytes);
-using new_list->number_of_premalloced_elements in the condition and multiply (current) drops that but reloads the
-field in the block (31). Ruled out: operand order of the multiply, a size temporary vs. writing the product twice,
-condition from the field with the multiply from the parameter, field-first products.
+3 bytes differ, one register: the original keeps system_linked_lists in ESI (`mov esi,[0x58f400]; test esi,esi`,
+`mov [esi+0x1c],ecx`), ours uses EDX. Assignment in the condition `if ((new_list->n = n) > 0)` took it from 31 to 3
+(the original multiplies with the value still in EAX). Ruled out for the last register: all 24 orders of the four
+field stores, every order of the head-linking statements, a block-scoped head temporary, `!= NULL`/`{} else`
+forms, block-scoped or unsigned size temp, extra/register/volatile locals, parameter types (char traverse,
+unsigned/short count, void* unused), 1-3 unused stack params, cast/`sizeof(*p)` on the allocation, operand order
+of the size, and extra -o flags (r l l+ c i b m p e u k).
 
 ## Solved, and how (to recognise the pattern next time)
 

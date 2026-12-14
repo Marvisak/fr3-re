@@ -982,7 +982,7 @@ address,size,name,status,score
 0x0042eb80,42,FUN_0042eb80,todo,
 0x0042ebb0,16,initialise_linked_list_system,matching,100.00
 0x0042ebc0,27,deinitialise_linked_list_system,matching,100.00
-0x0042ebe0,165,create_linked_list,nonmatching,82.57
+0x0042ebe0,165,create_linked_list,nonmatching,87.27
 0x0042ec90,208,destroy_linked_list,matching,100.00
 0x0042ed60,146,create_linked_list_element,matching,100.00
 0x0042ee00,59,destroy_linked_list_element,matching,100.00
