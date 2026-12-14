@@ -337,8 +337,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 326 | `4d16a0-4d1d21` | 11 |  | \fr3\source\parser\parser.c |  |
 | 327 | `4d1d30-4d1ddb` | 3 | 3 | ? | unnamed/up_creat.c |
 | 328 | `4d1de0-4d1e71` | 3 | 3 | ? | unnamed/up_dstry.c |
-| 329 | `4d1e80-4d1e9a` | 1 | 1 | ? | unnamed/obj328.c |
-| 330 | `4d1ea0-4d1eed` | 1 | 1 | ? | unnamed/obj329.c |
+| 329 | `4d1e80-4d1e9a` | 1 | 1 | ? | unnamed/up_funcs.c |
+| 330 | `4d1ea0-4d1eed` | 1 | 1 | ? | unnamed/up_init.c |
 | 331 | `4d1ef0-4d2108` | 11 |  | ? |  |
 | 332 | `4d2110-4d2179` | 2 |  | ? |  |
 | 333 | `4d2180-4d21f6` | 2 |  | ? |  |

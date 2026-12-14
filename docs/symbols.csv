@@ -439,9 +439,9 @@ address,name,kind,first seen
 0x004d1de0,destroy_update_entity_fn_,code,src\unnamed\up_dstry.c
 0x004d1e30,destroy_update_entity_family_fn_,code,src\unnamed\up_dstry.c
 0x004d1e50,overload_update_destroy_functions_,code,src\unnamed\up_dstry.c
-0x004d1e80,func_4d1e80_,code,src\unnamed\obj328.c
-0x004d1ea0,initialise_update_entity_,code,src\unnamed\obj329.c
-0x004d2090,func_4d2090_,code,src\unnamed\obj328.c
+0x004d1e80,overload_update_functions_,code,src\unnamed\up_funcs.c
+0x004d1ea0,initialise_update_entity_,code,src\unnamed\up_init.c
+0x004d2090,func_4d2090_,code,src\unnamed\up_funcs.c
 0x004d2180,func_4d2180_,code,src\unnamed\up_creat.c
 0x004d2200,func_4d2200_,code,src\unnamed\obj333.c
 0x004d2210,func_4d2210_,code,src\unnamed\obj333.c
@@ -498,7 +498,7 @@ address,name,kind,first seen
 0x004dc240,overload_mobile_functions_,code,src\unnamed\mb_funcs.c
 0x004dc260,func_4dc260_,code,src\unnamed\obj380.c
 0x004dc270,func_4dc270_,code,src\unnamed\obj381.c
-0x004df600,func_4df600_,code,src\unnamed\en_funcs.c
+0x004df600,overload_car_functions_,code,src\unnamed\en_funcs.c
 0x004e20a0,create_ghost_entity_fn_,code,src\unnamed\gh_creat.c
 0x004e2100,overload_ghost_create_functions_,code,src\unnamed\gh_creat.c
 0x004e2160,func_4e2160_,code,src\unnamed\gh_funcs.c
@@ -520,7 +520,7 @@ address,name,kind,first seen
 0x004e6240,destroy_driver_entity_family_fn_,code,src\unnamed\dr_dstry.c
 0x004e6250,kill_driver_entity_fn_,code,src\unnamed\dr_dstry.c
 0x004e6260,overload_driver_destroy_functions_,code,src\unnamed\dr_dstry.c
-0x004e6290,func_4e6290_,code,src\unnamed\en_funcs.c
+0x004e6290,overload_driver_functions_,code,src\unnamed\en_funcs.c
 0x004e6410,initialise_driver_entity_,code,src\unnamed\dr_creat.c
 0x004eadb0,func_4eadb0_,code,src\unnamed\ti_entity.c
 0x004eae80,func_4eae80_,code,src\unnamed\ti_entity.c
@@ -532,7 +532,7 @@ address,name,kind,first seen
 0x004eb290,initialise_type11_entity_,code,src\unnamed\t11_init.c
 0x004eb340,func_4eb340_,code,src\unnamed\t11_funcs.c
 0x004eb3c0,func_4eb3c0_,code,src\unnamed\ti_init.c
-0x004ebed0,func_4ebed0_,code,src\unnamed\en_funcs.c
+0x004ebed0,overload_session_functions_,code,src\unnamed\en_funcs.c
 0x004ec8a0,func_4ec8a0_,code,src\unnamed\obj435.c
 0x004ed150,create_action_entity_fn_,code,src\unnamed\ac_creat.c
 0x004ed1a0,overload_action_create_functions_,code,src\unnamed\ac_creat.c
@@ -809,7 +809,7 @@ address,name,kind,first seen
 0x0058f688,_data_58f688,data,src\unnamed\at436120.c
 0x00590918,_data_590918,data,src\unnamed\obj187.c
 0x00591764,_data_591764,data,src\unnamed\at49a440.c
-0x00592174,_data_592174,data,src\unnamed\obj328.c
+0x00592174,_data_592174,data,src\unnamed\up_creat.c
 0x00592178,_world_entity,data,src\unnamed\world.c
 0x005925e8,_data_5925e8,data,src\unnamed\at4f7a40.c
 0x005925ec,_data_5925ec,data,src\unnamed\at4f7a40.c

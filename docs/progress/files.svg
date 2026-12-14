@@ -346,8 +346,8 @@
 <rect class="track" x="374" y="144" width="11" height="11" rx="2"><title>#326 no source: 0 / 11</title></rect>
 <rect class="done" x="388" y="144" width="11" height="11" rx="2"><title>#327 unnamed/up_creat.c: 3 / 3</title></rect>
 <rect class="done" x="402" y="144" width="11" height="11" rx="2"><title>#328 unnamed/up_dstry.c: 3 / 3</title></rect>
-<rect class="done" x="416" y="144" width="11" height="11" rx="2"><title>#329 unnamed/obj328.c: 1 / 1</title></rect>
-<rect class="done" x="430" y="144" width="11" height="11" rx="2"><title>#330 unnamed/obj329.c: 1 / 1</title></rect>
+<rect class="done" x="416" y="144" width="11" height="11" rx="2"><title>#329 unnamed/up_funcs.c: 1 / 1</title></rect>
+<rect class="done" x="430" y="144" width="11" height="11" rx="2"><title>#330 unnamed/up_init.c: 1 / 1</title></rect>
 <rect class="track" x="444" y="144" width="11" height="11" rx="2"><title>#331 no source: 0 / 11</title></rect>
 <rect class="track" x="458" y="144" width="11" height="11" rx="2"><title>#332 no source: 0 / 2</title></rect>
 <rect class="track" x="472" y="144" width="11" height="11" rx="2"><title>#333 no source: 0 / 2</title></rect>
@@ -932,12 +932,12 @@
 <rect class="done" x="400" y="1718" width="290.0" height="10" rx="5"/>
 <text x="776" y="1727" font-size="13" text-anchor="end">3 / 3</text>
 <text class="muted" x="56" y="1749" font-size="13" text-anchor="end">329</text>
-<text x="68" y="1749" font-size="13">unnamed/obj328.c</text>
+<text x="68" y="1749" font-size="13">unnamed/up_funcs.c</text>
 <rect class="track" x="400" y="1740" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="1740" width="290.0" height="10" rx="5"/>
 <text x="776" y="1749" font-size="13" text-anchor="end">1 / 1</text>
 <text class="muted" x="56" y="1771" font-size="13" text-anchor="end">330</text>
-<text x="68" y="1771" font-size="13">unnamed/obj329.c</text>
+<text x="68" y="1771" font-size="13">unnamed/up_init.c</text>
 <rect class="track" x="400" y="1762" width="290" height="10" rx="5"/>
 <rect class="done" x="400" y="1762" width="290.0" height="10" rx="5"/>
 <text x="776" y="1771" font-size="13" text-anchor="end">1 / 1</text>

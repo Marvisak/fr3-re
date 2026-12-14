@@ -4697,7 +4697,7 @@ address,size,name,status,score
 0x004d1de0,79,destroy_update_entity_fn,matching,100.00
 0x004d1e30,24,destroy_update_entity_family_fn,matching,100.00
 0x004d1e50,33,overload_update_destroy_functions,matching,100.00
-0x004d1e80,26,func_4d1e80,matching,100.00
+0x004d1e80,26,overload_update_functions,matching,100.00
 0x004d1ea0,77,initialise_update_entity,matching,100.00
 0x004d1ef0,30,FUN_004d1ef0,todo,
 0x004d1f10,35,FUN_004d1f10,todo,
@@ -5104,7 +5104,7 @@ address,size,name,status,score
 0x004df2c0,88,FUN_004df2c0,todo,
 0x004df320,199,FUN_004df320,todo,
 0x004df3f0,519,FUN_004df3f0,todo,
-0x004df600,35,func_4df600,todo,
+0x004df600,35,overload_car_functions,todo,
 0x004df630,203,FUN_004df630,todo,
 0x004df700,26,FUN_004df700,todo,
 0x004df720,54,FUN_004df720,todo,
@@ -5290,7 +5290,7 @@ address,size,name,status,score
 0x004e6240,5,destroy_driver_entity_family_fn,matching,100.00
 0x004e6250,1,kill_driver_entity_fn,matching,100.00
 0x004e6260,40,overload_driver_destroy_functions,matching,100.00
-0x004e6290,20,func_4e6290,todo,
+0x004e6290,20,overload_driver_functions,todo,
 0x004e62b0,86,FUN_004e62b0,todo,
 0x004e6310,118,FUN_004e6310,todo,
 0x004e6390,121,FUN_004e6390,todo,
@@ -5425,7 +5425,7 @@ address,size,name,status,score
 0x004ebd70,83,FUN_004ebd70,todo,
 0x004ebdd0,88,FUN_004ebdd0,todo,
 0x004ebe30,155,FUN_004ebe30,todo,
-0x004ebed0,20,func_4ebed0,todo,
+0x004ebed0,20,overload_session_functions,todo,
 0x004ebef0,60,FUN_004ebef0,todo,
 0x004ebf30,107,FUN_004ebf30,todo,
 0x004ebfa0,1175,FUN_004ebfa0,todo,

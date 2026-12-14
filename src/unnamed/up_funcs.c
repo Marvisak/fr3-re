@@ -6,7 +6,7 @@ extern void func_4d2090(void);
 extern int data_592174;
 
 // FUNCTION: 0x4d1e80
-void func_4d1e80(void)
+void overload_update_functions(void)
 {
 	overload_update_create_functions();
 	overload_update_destroy_functions();
