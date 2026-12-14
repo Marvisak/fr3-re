@@ -225,6 +225,7 @@ Worked:
 
 - **A register clobbered but not saved is a parameter** (Watcom doesn't preserve parameter registers): the entity
   `create` functions that never touch their second argument still had to be declared `(int type, void *data)`.
+  Same for the stack: `ret 0xc` with one stack parameter used means two more unused ones (linklist.c).
 - Missed wrappers can be **2-byte short jumps** (`eb xx`) hidden in the no-op padding after a function (0x4eeb70).
   A function whose csv size runs into `8d 80 00000000` padding usually has its size wrong.
 

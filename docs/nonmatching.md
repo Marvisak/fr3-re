@@ -113,6 +113,15 @@ into a local, displacement-folded stores, the clamp to 0..49) matches. Ruled out
 all 6 declaration orders of the three locals, a GAMEPLAY_MESSAGE pointer (computes the +0x1c separately), indexing
 with raw->counter directly (re-reads the counter after every store).
 
+## create_linked_list (0x42ebe0, src/modules5/misc/linklist.c)
+
+31 bytes differ, register allocation only. The original reads the premalloc count (first stack parameter) after
+memset into EAX, stores it, tests it and multiplies with it in the out-of-line block (`imul edi, eax`), and keeps
+system_linked_lists in ESI. Using the parameter everywhere makes Watcom load it into EDI at entry (38 bytes);
+using new_list->number_of_premalloced_elements in the condition and multiply (current) drops that but reloads the
+field in the block (31). Ruled out: operand order of the multiply, a size temporary vs. writing the product twice,
+condition from the field with the multiply from the parameter, field-first products.
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |

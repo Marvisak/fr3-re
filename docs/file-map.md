@@ -97,7 +97,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 86 | `42ce20-42ce43` | 1 | 1 | ? | unnamed/obj086.c |
 | 87 | `42ce50-42e8ea` | 50 |  | \modules5\misc\file_asc.c + \modules5\misc\file_tag.c + \modules5\misc\file_man.c |  |
 | 88 | `42e8f0-42ebaa` | 5 |  | \modules5\misc\file_uni.c |  |
-| 89 | `42ebb0-42f016` | 21 |  | \modules5\misc\linklist.c |  |
+| 89 | `42ebb0-42f016` | 24 | 23 | \modules5\misc\linklist.c | modules5/misc/linklist.c |
 | 90 | `42f020-42f154` | 10 |  | ? |  |
 | 91 | `42f160-42f325` | 3 |  | ? |  |
 | 92 | `42f330-42f8ae` | 20 |  | ? |  |
